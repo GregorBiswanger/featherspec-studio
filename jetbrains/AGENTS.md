@@ -30,4 +30,4 @@ Read `AGENTS.md` first. This folder is the IntelliJ Platform plugin of FeatherSp
 - Host vocabulary: `src/shared/protocol/vocabulary.ts` (T-014); the webview reads it, the host does not invent UI strings.
 
 ## Context hygiene
-- Keep this file and the map `.architecture/jetbrains.md` short; the plan is `.specs/active/0034-studio-for-jetbrains-ides.plan.md`. The spike code is gone (T-037).
+- Keep this file and the map `.architecture/jetbrains.md` short; the plan is `.specs/plan-archive/0034-studio-for-jetbrains-ides.2026-11-28.plan.md`. The spike code is gone (T-037).

@@ -8,7 +8,7 @@ async function read(file: string): Promise<string> {
     return fs.readFile(path.join(root, file), 'utf8');
 }
 
-const SPEC = '.specs/active/0035-send-and-copy-for-each-assistant-in-jetbrains.md';
+const SPEC = '.specs/done/0035-send-and-copy-for-each-assistant-in-jetbrains.md';
 const HINT = "Assistants that are not available are greyed out with the reason. Installed one just now? Restart the IDE.";
 const STRUCK = ['AC-001', 'AC-003', 'AC-004', 'AC-009', 'AC-016', 'AC-017', 'AC-018', 'AC-019', 'AC-020', 'AC-022', 'AC-028', 'AC-030', 'AC-033', 'AC-034', 'AC-039'];
 const NEW_DIFFERENT = ['AC-043', 'AC-044', 'AC-045', 'AC-047', 'AC-048', 'AC-049', 'AC-050', 'AC-051', 'AC-052', 'AC-053', 'AC-054', 'AC-055', 'AC-056'];

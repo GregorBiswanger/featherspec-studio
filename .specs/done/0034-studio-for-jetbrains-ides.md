@@ -1,7 +1,7 @@
 # FeatherSpec Studio for JetBrains IDEs
 
-**Status:** In Progress
-**Plan:** [0034-studio-for-jetbrains-ides.plan.md](0034-studio-for-jetbrains-ides.plan.md)
+**Status:** Implemented
+**Plan:** [0034-studio-for-jetbrains-ides.2026-11-28.plan.md](../plan-archive/0034-studio-for-jetbrains-ides.2026-11-28.plan.md)
 
 Basis: the agreed analysis *FeatherSpec Studio für JetBrains IDEs – Analyse und Schritt-für-Schritt-Plan* (2026-11-20,
 owner's project notes, not in the repository) at `3bc615c` (release 0.1.0); Gregor's decisions E1 (monorepo in this
@@ -529,3 +529,7 @@ OP-024), AC-040–AC-042 checked by Gregor, the parity matrix fully categorised,
 Gregor reads the plan [0034-studio-for-jetbrains-ides.plan.md](0034-studio-for-jetbrains-ides.plan.md) (43 steps,
 T-001…T-043, after the G1 re-plan of 2026-11-21 and the later appends T-042 and T-043; spikes first, split per OP-024); then `/sdd-lifecycle` to `active/`. Follow-up specs: 0035 *Send to assistant in
 JetBrains IDEs*, 0036 *JetBrains Marketplace release*.
+
+## Plan history
+
+- 2026-11-28 — [0034-studio-for-jetbrains-ides.2026-11-28.plan.md](../plan-archive/0034-studio-for-jetbrains-ides.2026-11-28.plan.md) — 43 steps (T-001…T-043): the Studio runs in Rider and WebStorm, all acceptance criteria verified (CI run 46105146492 at `b411fd7`, 25/25 jobs; cold start measured 686 ms; Gregor's RESTPRUEFUNG-2).

@@ -105,7 +105,7 @@ describe('0035 review 20 S-1 / AC-035: README and CHANGELOG say what the main pa
 
 describe('0035 review 20 S-7 / AC-040: prepared only, K-1 pending', () => {
     it('AC-040 the spec and the plan name the open point K-1 pending and AC-040', async () => {
-        const [spec, plan] = await Promise.all([read('.specs/active/0035-send-and-copy-for-each-assistant-in-jetbrains.md'), read('.specs/active/0035-send-and-copy-for-each-assistant-in-jetbrains.plan.md')]);
+        const [spec, plan] = await Promise.all([read('.specs/done/0035-send-and-copy-for-each-assistant-in-jetbrains.md'), read('.specs/plan-archive/0035-send-and-copy-for-each-assistant-in-jetbrains.2026-11-28.plan.md')]);
         for (const text of [spec, plan]) {
             expect(text).toContain('K-1 pending');
             expect(text).toContain('AC-040');
@@ -128,7 +128,7 @@ describe('0035 work list 3.6 / AC-041: the tab shows a loading state at once', (
     const main = 'jetbrains/src/main/kotlin/com/gregorbiswanger/featherspec/studio/';
 
     it('AC-041 the spec names the criterion, the addendum and 0034 AC-007', async () => {
-        const spec = await read('.specs/active/0035-send-and-copy-for-each-assistant-in-jetbrains.md');
+        const spec = await read('.specs/done/0035-send-and-copy-for-each-assistant-in-jetbrains.md');
         expect(spec).toContain('- **AC-041**');
         expect(spec).toContain('Addendum 2026-11-23 (work list 3.6');
         expect(spec).toMatch(/AC-041\*\* [\s\S]*?within 1 s[\s\S]*?0034 AC-007/);
@@ -154,7 +154,7 @@ describe('0035 AC-042: the reopened Studio tab takes the parked panel browser', 
     const main = 'jetbrains/src/main/kotlin/com/gregorbiswanger/featherspec/studio/';
 
     it('AC-042 the spec names the criterion, the budget and the addendum', async () => {
-        const spec = await read('.specs/active/0035-send-and-copy-for-each-assistant-in-jetbrains.md');
+        const spec = await read('.specs/done/0035-send-and-copy-for-each-assistant-in-jetbrains.md');
         expect(spec).toContain('- **AC-042**');
         expect(spec).toMatch(/AC-042\*\* [\s\S]*?within 1,000 ms[\s\S]*?without loading the panel page again/);
         expect(spec).toContain('Addendum 2026-11-23 (reopen of the Studio tab');

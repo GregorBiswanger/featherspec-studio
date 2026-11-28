@@ -1,7 +1,7 @@
 # Send and Copy for each assistant in JetBrains
 
-**Status:** In Progress
-**Plan:** [0035-send-and-copy-for-each-assistant-in-jetbrains.plan.md](0035-send-and-copy-for-each-assistant-in-jetbrains.plan.md)
+**Status:** Implemented
+**Plan:** [0035-send-and-copy-for-each-assistant-in-jetbrains.2026-11-28.plan.md](../plan-archive/0035-send-and-copy-for-each-assistant-in-jetbrains.2026-11-28.plan.md)
 
 Basis: Gregor's decisions PD-105 (changed), **PD-108** (honest hybrid handover; changed 2026-11-24 by **PD-112**, §16) and PD-109 (Junie readiness, spec 0037);
 the concept [18-junie-bootstrap.md](../../docs/ux-audit/18-junie-bootstrap.md) (§6 T-1, T-2; §8 E-2) and the work order
@@ -824,3 +824,6 @@ else. VS Code is unchanged.
 Proof: unit tests (`IdeManagedJunieTest`, `CliAgentsTest`, `CliAvailabilityTest`, `SettingsTableTest`); manual check on Rider 2026.3
 (Windows, Junie only as the AI Assistant's agent) is open. Parity: AC-054 to AC-056 `deliberately different` with PD-112.
 
+## Plan history
+
+- 2026-11-28 — [0035-send-and-copy-for-each-assistant-in-jetbrains.2026-11-28.plan.md](../plan-archive/0035-send-and-copy-for-each-assistant-in-jetbrains.2026-11-28.plan.md) — 25 steps (T-001…T-025): Send for Junie, Claude Code and Copilot CLI in JetBrains, all acceptance criteria verified (CI run 46105146492 at `b411fd7`, 25/25 jobs; Gregor's RESTPRUEFUNG-2).

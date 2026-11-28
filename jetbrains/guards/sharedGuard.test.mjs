@@ -78,7 +78,7 @@ const jobBlock = (name) => {
 };
 
 test('0035 AC-026 the start commit of the workflow is the plan baseline, in full', () => {
-    const plan = repoFile('.specs', 'active', '0035-send-and-copy-for-each-assistant-in-jetbrains.plan.md');
+    const plan = repoFile('.specs', 'plan-archive', '0035-send-and-copy-for-each-assistant-in-jetbrains.2026-11-28.plan.md');
     const baseline = /\*\*Baseline:\*\* `?([0-9a-f]{40})`?/.exec(plan)?.[1];
     assert.ok(baseline, 'the plan names its baseline as a full hash');
     assert.equal(/^  START_COMMIT: ([0-9a-f]{40})$/m.exec(workflow)?.[1], baseline);

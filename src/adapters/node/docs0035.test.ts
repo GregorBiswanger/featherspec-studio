@@ -27,7 +27,7 @@ describe('0035 T-013: parity, amendments and docs', () => {
     it('AC-025: every criterion of 0035 has a row', async () => {
         const rows = (await read('docs/jetbrains/parity.md')).split('\n').filter((line) => line.startsWith('| 0035 |'));
         const ids = rows.map((row) => row.split('|')[2]?.trim());
-        const spec = await read('.specs/active/0035-send-and-copy-for-each-assistant-in-jetbrains.md');
+        const spec = await read('.specs/done/0035-send-and-copy-for-each-assistant-in-jetbrains.md');
         const expected = [...new Set([...spec.matchAll(/^- (?:~~)?\*\*(AC-\d{3})\*\*/gm)].map((match) => match[1]))];
         expect(expected.length).toBeGreaterThanOrEqual(53);
         expect(ids).toEqual(expected);
@@ -42,7 +42,7 @@ describe('0035 T-013: parity, amendments and docs', () => {
         const [spec24, spec29, spec34] = await Promise.all([
             read('.specs/active/0024-send-next-step-to-assistant.md'),
             read('.specs/done/0029-onboarding-before-setup.md'),
-            read('.specs/active/0034-studio-for-jetbrains-ides.md'),
+            read('.specs/done/0034-studio-for-jetbrains-ides.md'),
         ]);
         expect(spec24).toContain('*Amended by 0035 (PD-108): except the empty state');
         expect(spec29).toContain('*Amended by 0035 (PD-108): with an offered assistant the empty state');

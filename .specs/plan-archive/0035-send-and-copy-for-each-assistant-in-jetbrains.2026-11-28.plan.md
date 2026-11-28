@@ -1,9 +1,9 @@
 # Plan — Send and Copy for each assistant in JetBrains
 
-**Spec:** [0035-send-and-copy-for-each-assistant-in-jetbrains.md](0035-send-and-copy-for-each-assistant-in-jetbrains.md)
-**Status:** In Progress
+**Spec:** [0035-send-and-copy-for-each-assistant-in-jetbrains.md](../done/0035-send-and-copy-for-each-assistant-in-jetbrains.md)
+**Status:** Done
 **Last updated:** 2026-11-28 (head `dec11c3`; all acceptance criteria verified, T-015 ticked, no open checks)
-**Current step:** none open; every step ticked, head `dec11c3`; next `/sdd-lifecycle` to done
+**Current step:** —
 
 ## Approach
 
@@ -579,7 +579,7 @@ previous one's types. No parallel stage 3: T-011 and T-012 both wire into `Studi
 ## Session handoff
 
 - **Done so far (2026-11-28, head `dec11c3`):** every step T-001 to T-025 is ticked. K-1 is confirmed on Gregor's Rider 2026.3 for Junie 26.11.3, Claude Code 2.1.296 and Copilot CLI 1.0.116 (`MARKERS_STATUS` `K-1 confirmed 2026-11-28 (…)`, `AgentReplayTest.kt` added, AC-049 amended and verified). Manual 2026-11-27/28: Send to Junie (IDE-managed 26.11.3), Claude Code and Copilot each type prompt and @-files into the CLI, nothing sent. Local gates at the last full run (`6b75ef0`, 2026-11-26): node + webview 4485 passed, 6 skipped; guards then 75, now 101. CI run 45871033008 at `5b4ae59` green (25 jobs). CI run 46105146492 at `b411fd7` green, all 25 jobs (plugin ×3 incl. `AgentReplayTest`, `CliAgentsTest`, `AgentTerminalTest`).
-- **Next action:** no code step and no manual check open (head `dec11c3`; CI run 46105146492 at `b411fd7` green, 25/25 jobs); `/sdd-lifecycle` to done.
+- **Next action:** closed 2026-11-28: `/sdd-lifecycle` moved the spec to done and archived this plan; all acceptance criteria verified (CI run 46105146492 at `b411fd7`).
 - **Decided (2026-11-26, superseded 2026-11-28):** T-023 was first closed with provisional markers by Gregor's delegation to the SDD developer; K-1 is now confirmed and `AgentReplayTest.kt` exists. The terminal instead of the plugin chats is accepted by Gregor ("so in Ordnung").
 - **Findings (no open decisions):** proxies OP-020 to OP-026 of PD-112 stand; `/sdd-overview` as a command per CLI is resolved by the amendment of 2026-11-28; `PluginActivity` (AC-040) stays `K-1 pending` as a finding (the `isLoaded`/`isDisabled` comparison was never recorded); no hand-check of a real trust or login screen (AC-053); the 0034 trend timings belong to 0034.
 - **Kotlin must match the TypeScript:** the bridge calls of PD-112 (`assistant.terminal` with its agent, target and text, the not-ready and waiting texts of `assistantTexts.ts`) and the event `pluginsChanged`/`CoreConfig` mirror are pinned by `HostContractTest`, `HostRouterTest` and `agents0035PD112.test.ts`; read them, not this line, when changing one side.
