@@ -68,9 +68,9 @@ describe('0036 AC-020: CHANGELOG keeps 0.1.0 as published and holds 0.2.0', () =
         expect(sha256(releaseSection(await read('CHANGELOG.md'), '## [0.1.0]'))).toBe(RELEASE_0_1_0_SHA256);
     });
 
-    it('0.2.0 is Unreleased, sits above 0.1.0, and is the only Unreleased section', async () => {
+    it('0.2.0 carries the release day set before the merge (T-008), sits above 0.1.0, and no section is Unreleased', async () => {
         const headings = (await read('CHANGELOG.md')).match(/^## \[.*$/gm) ?? [];
-        expect(headings).toEqual(['## [0.2.0] - Unreleased', '## [0.1.0] - 2026-11-20']);
+        expect(headings).toEqual(['## [0.2.0] - 2026-11-28', '## [0.1.0] - 2026-11-20']);
     });
 
     it('0.2.0 names the empty state, the JetBrains plugin 0.1.0 with its three Sends, and the README change', async () => {
