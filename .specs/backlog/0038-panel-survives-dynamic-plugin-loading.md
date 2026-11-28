@@ -29,3 +29,10 @@ without the user reopening the tab.
 
 - Changes to the core (`src/core/`); the fix lives in the JetBrains host.
 - Whether IntelliJ IDEA 2025.3.1 is affected; it is only checked by the same smoke check.
+
+## 5. Observations
+
+- 2026-11-28, PR #5 run 46163182235 at `4321d9d`: `ide-tests (windows-latest)`, IntelliJ IDEA 2025.3.1, failed once with
+  "no panel frame arrived after the core was ready" in `SmokeIdeTest` (smoke and theme tests); the push run 46163176282 of
+  the same commit and the rerun were green. So 2025.3.1 on Windows shows the same symptom now and then; the cause is not
+  proven to be dynamic loading.
