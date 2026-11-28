@@ -31,6 +31,7 @@ All notable changes to FeatherSpec Studio are documented in this file. The forma
 
 ### Changed
 
+- Studio panel narrower than 900 px, in VS Code and JetBrains IDEs (0022 AC-030, AC-031): a click on Overview or Board shows that area's list with the selected spec still marked; choosing an entry shows its detail again. The back button stands on its own line, and an Overview row's step line starts in the number column.
 - README, *JetBrains IDEs*: install from the JetBrains Marketplace, or from the signed plugin ZIP of the GitHub release `jetbrains-v<version>` with *Install Plugin from Disk…* (0036); the sentence that the plugin is not on the Marketplace yet is gone.
 
 ## [0.1.0] - 2026-11-20

@@ -165,6 +165,10 @@ mode `sign`. **Publish run** — the same workflow in mode `publish`. **Go** —
 
 - Shipped VS Code changes against `main`: the empty state's step action (0035 §6.6, AC-007), the README, the CHANGELOG and the
   version. Everything else VS Code shows or does is unchanged, proven by the guards of 0034 AC-039 and 0035 AC-026.
+  *Amended 2026-11-28 (Copilot review of PR #5): two more VS Code-visible changes ship, both decided by Gregor on 2026-11-24
+  for VS Code and JetBrains IDEs alike and recorded as `shared` rows in `docs/jetbrains/parity.md`: 0022 AC-030 (below 900 px a
+  tab click shows the area's list, the selection stays marked) and 0022 AC-031 (step line from the number column; back button
+  on its own line). The CHANGELOG 0.2.0 and the PR name them; AC-022 counts them among §6.7's changes.*
 - `package.json` changes only its `version` against `main`; `package-lock.json` only its two root `version` fields.
 - Published only by `publish.yml` as it is, from `main`, started by Gregor with `gh workflow run publish.yml -f confirm=publish`
   after his Go; the Trusted Publishing policy of 2026-11-20 stays.
