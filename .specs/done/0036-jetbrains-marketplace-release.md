@@ -1,7 +1,7 @@
 # JetBrains Marketplace release
 
-**Status:** In Progress
-**Plan:** [0036-jetbrains-marketplace-release.plan.md](0036-jetbrains-marketplace-release.plan.md)
+**Status:** Implemented
+**Plan:** [0036-jetbrains-marketplace-release.2026-11-28.plan.md](../plan-archive/0036-jetbrains-marketplace-release.2026-11-28.plan.md)
 
 Basis: 0034 §6.10, OP-014, OP-015 and OP-024 (the signing part of 0034 AC-035, the struck 0034 AC-036 and §6.10's release-line
 bullet move here); 0035 §6.6 (the one deliberate VS Code change); PD-098, PD-110, PD-111; the release checklist
@@ -374,6 +374,13 @@ Unless marked *manual*, a test decides each criterion: `node --test` guards unde
 
 - **AC-030** *(manual, Gregor)* The items 1–6 of §6.10 shall be done before the sign run, each ticked with its date in the 0036
   checklist section, and no secret value shall appear in the repository, a workflow log or the chat.
+*Amended 2026-11-28 (Gregor's decision: close 0036 on the release day): the parts of AC-018, AC-031 and AC-032 that can only
+follow JetBrains' review move to spec 0041 (`.specs/backlog/0041-jetbrains-marketplace-follow-up.md`): the approval date and any
+review remark, the install check from the Marketplace, the three Rider screenshots and *Getting Started* on the page, the secret
+`PUBLISH_TOKEN` (§6.10 item 6, second half). Here they count as met by the first upload (2026-11-28, plugin 36558, "pending
+review") and the page fields set at it. The VS Code publish (AC-033), the GitHub releases (AC-029) and the cleanup (AC-035) run
+before the approval instead of after it (§5 steps 9 and 10); Gregor accepted the order.*
+
 - **AC-031** *(manual, Gregor)* The signed ZIP of the sign run shall be the first upload; the upload and approval dates and any
   review remark shall be recorded; if JetBrains rejects it, the fix shall ship as `0.1.1` with a new tag, and the VS Code
   release shall go ahead only on Gregor's decision.
@@ -471,6 +478,10 @@ OP-014, OP-015, 0035, PD-098, PD-110, PD-111, the Releasing guide and JetBrains'
 
 Ready: clarified 2026-11-23 (§14); the proxies wait for Gregor's read; G0 is a gate inside the plan. Done per `AGENTS.md`:
 AC-001–AC-012, AC-014–AC-017, AC-019–AC-022, AC-025–AC-029, AC-034 and AC-035 proven by tests, CI and the recorded runs; AC-013,
-AC-018, AC-023, AC-024 and AC-030–AC-033 checked by Gregor; both products live. Next: Gregor reads the plan
-[0036-jetbrains-marketplace-release.plan.md](0036-jetbrains-marketplace-release.plan.md) and starts his preparation list; after
+AC-018, AC-023, AC-024 and AC-030–AC-033 checked by Gregor; both products live. *Amended 2026-11-28: the VS Code product live and the JetBrains plugin uploaded and in review; the rest is spec 0041.* Next: Gregor reads the plan
+[0036-jetbrains-marketplace-release.2026-11-28.plan.md](../plan-archive/0036-jetbrains-marketplace-release.2026-11-28.plan.md) and starts his preparation list; after
 this release, the update with 0037 and the cleanup of 0014–0027.
+
+## Plan history
+
+- 2026-11-28 — [0036-jetbrains-marketplace-release.2026-11-28.plan.md](../plan-archive/0036-jetbrains-marketplace-release.2026-11-28.plan.md) — 12 steps (T-001…T-012): VS Code 0.2.0 published (run 46185758310), JetBrains plugin 0.1.0 signed (run 46174552383) and uploaded (plugin 36558, in review), PR #5 merged at `0352efa`, tags and GitHub releases; post-approval items in spec 0041.
