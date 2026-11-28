@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..', '..', '..');
 
 const SCANNED = ['README.md', 'docs/release-checklist.md', 'docs/runtime-data.md'];
 const FORBIDDEN = ['agent center', 'provider', 'copilot', 'clear run history', 'stop run', 'resume run'];
-const ALLOWED = ['GitHub Copilot, Claude Code or any other', 'copilot-home', 'GitHub.copilot-chat', 'GitHub Copilot', 'Send to Copilot', '`copilot`', "Copilot's chat"];
+const ALLOWED = ['GitHub Copilot, Claude Code or any other', 'copilot-home', 'GitHub.copilot-chat', 'GitHub Copilot', 'Send to Copilot', 'Send to Junie, Claude Code or Copilot', '`copilot`', "Copilot's chat"];
 
 export function findForbidden(text: string): string[] {
     let rest = text;
@@ -27,6 +27,12 @@ export function itemOf(text: string, number: number): string {
     return (end < 0 ? rest : rest.slice(0, end)).trimEnd();
 }
 
+const MOVED_TO_DONE = ['0018-overview-and-compact-board', '0019-detail-situation-picture'];
+
+function activeOrDoneSpec(name: string): string {
+    return `.specs/${MOVED_TO_DONE.includes(name) ? 'done' : 'active'}/${name}.md`;
+}
+
 async function read(file: string): Promise<string> {
     return fs.readFile(path.join(root, file), 'utf8');
 }
@@ -41,9 +47,9 @@ async function exists(file: string): Promise<boolean> {
 }
 
 export function firstRelease(changelog: string): string {
-    const start = changelog.indexOf('## [');
-    const next = changelog.indexOf('\n## [', start + 1);
-    return changelog.slice(start, next === -1 ? undefined : next + 1).replace(/\n+$/, '\n');
+    const rest = changelog.slice(changelog.indexOf('## [0.1.0]'));
+    const end = rest.slice(1).search(/^(## \[|\[[^\]]+\]: )/m);
+    return (end < 0 ? rest : rest.slice(0, end + 1)).replace(/\n+$/, '\n');
 }
 
 describe('product docs after 0015 (AC-025)', () => {
@@ -330,9 +336,12 @@ describe('product docs after 0020 (AC-018, AC-020)', () => {
         expect(text).not.toContain('(0020)');
     });
 
+    // 0036 T-005: the first release is 0.1.0, byte-identical as published; at most one Unreleased section above it.
     it('CHANGELOG is one first release, dated on the release day (2026-11-20), and describes the product as it ships', async () => {
         const text = await read('CHANGELOG.md');
-        expect(text.match(/^## \[/gm)).toEqual(['## [']);
+        const headings = text.match(/^## \[.*$/gm) ?? [];
+        expect(headings.filter((heading) => heading.includes('Unreleased')).length).toBeLessThanOrEqual(1);
+        expect(headings.at(-1)).toBe('## [0.1.0] - 2026-11-20');
         expect(text).toContain('\n## [0.1.0] - 2026-11-20\n');
         expect(text).not.toContain('## [Unreleased]');
         const lower = text.toLowerCase().split('featherspec-studio.assistant').join('');
@@ -350,6 +359,19 @@ describe('product docs after 0020 (AC-018, AC-020)', () => {
         expect(go).toContain('set the date of the 0.1.0 entry in CHANGELOG.md');
     });
 
+    it('the Cold start on Windows item is a gate with the measured values and the limits (PD-111)', async () => {
+        const text = await read('docs/release-checklist.md');
+        // 0036 AC-023 (G0): the item is ticked with the measured values, or still open with the blanks.
+        const item = text.split('\n').find((line) => /^- \[[ x]\] \*\*Cold start on Windows\*\*/.test(line)) ?? '';
+        for (const part of ['PD-111', 'gate', '12 s', '1 s', 'a product topic', 'not a CI topic']) {
+            expect(item, part).toContain(part);
+        }
+        const open = item.startsWith('- [ ] ');
+        expect(item).toMatch(open ? /core ready ___ s, first panel frame ___ s/ : /core ready \d+(\.\d+)? s, first panel frame \d+(\.\d+)? s/);
+        expect('- [x] core ready ___ s, first panel frame ___ s').not.toMatch(/core ready \d+(\.\d+)? s, first panel frame \d+(\.\d+)? s/);
+    });
+
+    // 0036 T-007: the release section of AC-034 follows Go.
     it('the release checklist runs in spec order, ends with Go and checks no UI that is gone', async () => {
         const text = await read('docs/release-checklist.md');
         const headings = text.match(/^## .*$/gm) ?? [];
@@ -381,7 +403,10 @@ describe('product docs after 0020 (AC-018, AC-020)', () => {
             '## Send on the follow-up line (0031)',
             '## Release polish (0032)',
             '## Start, plan attachment and prompt layout (0033)',
+            '## JetBrains (manual) (0034)',
+            '## Send in JetBrains (manual) (0035)',
             '## Go',
+            '## JetBrains Marketplace and VS Code 0.2.0 (0036)',
         ]);
         for (const gone of ['Plan line', 'descriptions cut', 'attention row', 'attention reason', 'filters, sort']) {
             expect(text, gone).not.toContain(gone);
@@ -426,7 +451,7 @@ describe('product docs after 0020 (AC-018, AC-020)', () => {
         expect(readme).toContain('Hover a Ready, Review or Blocked column header on the Board for the rule behind a derived state');
         expect(readme).toContain('shown in five places');
         expect(readme).not.toContain('four places');
-        const places = readme.slice(readme.indexOf('shown in five places'), readme.indexOf('Studio starts no agent and changes no file'));
+        const places = readme.slice(readme.indexOf('shown in five places'), readme.indexOf('Studio starts no agent on its own and changes no file'));
         for (const place of ['Specs view', 'detail of a spec', 'Board card', 'Overview', 'status bar']) {
             expect(places, place).toContain(place);
         }
@@ -451,7 +476,7 @@ describe('product docs after 0020 (AC-018, AC-020)', () => {
     });
 
     it('the 0018 plan names the four describe groups that kept all their tests under new names', async () => {
-        const plan = await read(`.specs/active/${(await fs.readdir(path.join(root, '.specs', 'active'))).find((name) => name.startsWith('0018-') && name.endsWith('.plan.md'))}`);
+        const plan = await read(`.specs/plan-archive/${(await fs.readdir(path.join(root, '.specs', 'plan-archive'))).find((name) => name.startsWith('0018-') && name.endsWith('.plan.md'))}`);
         const sentence = plan.slice(plan.indexOf('24 `describe` group titles also changed'), plan.indexOf('- Kept unchanged by title: all of 0006'));
         expect(sentence).not.toContain('each held only tests listed below');
         for (const title of [
@@ -465,7 +490,7 @@ describe('product docs after 0020 (AC-018, AC-020)', () => {
     });
 
     it('finds the first release section of a changelog and stops at the next one', () => {
-        expect(firstRelease('# C\n\n## [1.0.0] - x\nA\n\n## [0.9.0] - y\nB\n')).toBe('## [1.0.0] - x\nA\n');
+        expect(firstRelease('# C\n\n## [0.2.0] - Unreleased\nA\n\n## [0.1.0] - y\nB\n\n[0.2.0]: u\n')).toBe('## [0.1.0] - y\nB\n');
     });
 
     for (const [file, note] of [
@@ -475,8 +500,8 @@ describe('product docs after 0020 (AC-018, AC-020)', () => {
         ['.specs/active/0015-focus-on-visibility.md', 3],
         ['.specs/active/0016-honest-signals.md', 4],
         ['.specs/active/0017-next-step-everywhere.md', 2],
-        ['.specs/active/0018-overview-and-compact-board.md', 5],
-        ['.specs/active/0019-detail-situation-picture.md', 8],
+        ['.specs/done/0018-overview-and-compact-board.md', 5],
+        ['.specs/done/0019-detail-situation-picture.md', 8],
         ['docs/decisions/ADR-001-extension-architecture.md', 1],
     ] as const) {
         it(`${file} carries its ${note} notes of 0020 (the §5 rows, none fewer)`, async () => {
@@ -544,8 +569,8 @@ describe('product docs after 0022 (AC-016, AC-018)', () => {
         ['.specs/active/0015-focus-on-visibility.md', 1],
         ['.specs/active/0016-honest-signals.md', 7],
         ['.specs/active/0017-next-step-everywhere.md', 2],
-        ['.specs/active/0018-overview-and-compact-board.md', 13],
-        ['.specs/active/0019-detail-situation-picture.md', 12],
+        ['.specs/done/0018-overview-and-compact-board.md', 13],
+        ['.specs/done/0019-detail-situation-picture.md', 12],
         ['.specs/active/0020-native-spec-tree.md', 19],
     ] as const) {
         it(`${file} carries its ${note} notes of 0022`, async () => {
@@ -611,8 +636,8 @@ describe('product docs after 0021 (AC-021)', () => {
         ['.specs/active/0015-focus-on-visibility.md', 9],
         ['.specs/active/0016-honest-signals.md', 4],
         ['.specs/active/0017-next-step-everywhere.md', 18],
-        ['.specs/active/0018-overview-and-compact-board.md', 8],
-        ['.specs/active/0019-detail-situation-picture.md', 5],
+        ['.specs/done/0018-overview-and-compact-board.md', 8],
+        ['.specs/done/0019-detail-situation-picture.md', 5],
         ['.specs/active/0020-native-spec-tree.md', 4],
     ] as const) {
         it(`${file} carries its ${notes} notes of 0021`, async () => {
@@ -675,8 +700,8 @@ describe('product docs after 0023 (AC-017)', () => {
         ['.specs/active/0015-focus-on-visibility.md', 4],
         ['.specs/active/0016-honest-signals.md', 1],
         ['.specs/active/0017-next-step-everywhere.md', 1],
-        ['.specs/active/0018-overview-and-compact-board.md', 3],
-        ['.specs/active/0019-detail-situation-picture.md', 12],
+        ['.specs/done/0018-overview-and-compact-board.md', 3],
+        ['.specs/done/0019-detail-situation-picture.md', 12],
         ['.specs/active/0020-native-spec-tree.md', 7],
         ['.specs/active/0021-next-step-intent-and-guidance.md', 5],
         ['.specs/active/0022-layout-and-signal-polish.md', 8],
@@ -733,7 +758,7 @@ describe('product docs after 0024 (AC-015)', () => {
     it('the README Privacy says the next step reaches the assistant by paste or by Send, and that Send fills the input and sends nothing', async () => {
         const readme = await read('README.md');
         const privacy = readme.slice(readme.indexOf('## Privacy and stored data'), readme.indexOf('## Known limitations')).replace(/\s+/g, ' ');
-        expect(privacy).toContain('it reaches your assistant only when you paste it, or when you choose Send to Copilot or Send to Claude Code, which fill the chat input and send nothing');
+        expect(privacy).toContain("it reaches your assistant only when you paste it, or when you choose Send to Junie, Claude Code or Copilot, which type into the agent's input and send nothing");
         expect(privacy).not.toContain('it reaches your assistant only when you paste it.');
     });
 
@@ -756,8 +781,8 @@ describe('product docs after 0024 (AC-015)', () => {
         ['.specs/active/0015-focus-on-visibility.md', 7],
         ['.specs/active/0016-honest-signals.md', 2],
         ['.specs/active/0017-next-step-everywhere.md', 3],
-        ['.specs/active/0018-overview-and-compact-board.md', 4],
-        ['.specs/active/0019-detail-situation-picture.md', 6],
+        ['.specs/done/0018-overview-and-compact-board.md', 4],
+        ['.specs/done/0019-detail-situation-picture.md', 6],
         ['.specs/active/0020-native-spec-tree.md', 4],
         ['.specs/active/0021-next-step-intent-and-guidance.md', 12],
         ['.specs/active/0022-layout-and-signal-polish.md', 11],
@@ -771,7 +796,7 @@ describe('product docs after 0024 (AC-015)', () => {
 
     it('the catch-all note heads 0015, 0018, 0019, 0021, 0022 and 0023', async () => {
         for (const name of ['0015-focus-on-visibility', '0018-overview-and-compact-board', '0019-detail-situation-picture', '0021-next-step-intent-and-guidance', '0022-layout-and-signal-polish', '0023-plan-map-stages-parallel-work']) {
-            const text = await read(`.specs/active/${name}.md`);
+            const text = await read(activeOrDoneSpec(name));
             const head = text.slice(0, text.indexOf('\n## '));
             expect(head, name).toContain('Amended by 0024 (PD-068): where Send is offered');
         }
@@ -901,7 +926,7 @@ describe('product docs after the final check of round 2 (0024 T-014 to T-022)', 
     it('0024 §5 lists 0019 AC-020, the note stands under it, and P-22 places useFocusHandoff in ui/focusHandoff.ts', async () => {
         const spec = await read('.specs/active/0024-send-next-step-to-assistant.md');
         expect(spec).toContain('| 0019 AC-020 — an offer change hands focus to the replacing Copy prompt (0024 AC-010) |');
-        const lines = (await read('.specs/active/0019-detail-situation-picture.md')).split('\n');
+        const lines = (await read('.specs/done/0019-detail-situation-picture.md')).split('\n');
         const at = lines.findIndex((line) => line.startsWith('- **AC-020**'));
         expect(at).toBeGreaterThan(-1);
         expect(lines[at + 1]).toContain('*Amended by 0024 (PD-068): AC-020 — ');
@@ -1073,7 +1098,7 @@ describe('product docs after 0025 (AC-021)', () => {
     });
 
     it('0025 AC-021: each statement of 0025 section 4 carries its note, and no PD row of the register names 0025 as an editor', async () => {
-        const files = ['.specs/active/0023-plan-map-stages-parallel-work.md', '.specs/active/0019-detail-situation-picture.md', '.specs/active/0021-next-step-intent-and-guidance.md', '.specs/active/0022-layout-and-signal-polish.md', '.specs/active/0024-send-next-step-to-assistant.md', '.specs/active/0020-native-spec-tree.md', '.specs/active/0018-overview-and-compact-board.md', '.specs/done/0005-studio-shell-navigation.md', '.specs/done/0006-mission-control-dashboard.md', '.specs/done/0013-studio-visual-design.md'];
+        const files = ['.specs/active/0023-plan-map-stages-parallel-work.md', '.specs/done/0019-detail-situation-picture.md', '.specs/active/0021-next-step-intent-and-guidance.md', '.specs/active/0022-layout-and-signal-polish.md', '.specs/active/0024-send-next-step-to-assistant.md', '.specs/active/0020-native-spec-tree.md', '.specs/done/0018-overview-and-compact-board.md', '.specs/done/0005-studio-shell-navigation.md', '.specs/done/0006-mission-control-dashboard.md', '.specs/done/0013-studio-visual-design.md'];
         for (const file of files) {
             expect(await read(file), file).toContain('Amended by 0025 (PD-082)');
         }
@@ -1118,7 +1143,7 @@ describe('product docs after 0026 (AC-002, AC-016)', () => {
     it('0026 AC-016: each statement of 0026 section 5 carries its note in the six specs it amends', async () => {
         const files = ['0017-next-step-everywhere', '0018-overview-and-compact-board', '0021-next-step-intent-and-guidance', '0022-layout-and-signal-polish', '0023-plan-map-stages-parallel-work', '0024-send-next-step-to-assistant'];
         for (const file of files) {
-            expect(await read(`.specs/active/${file}.md`), file).toContain('Amended by 0026 (PD-');
+            expect(await read(activeOrDoneSpec(file)), file).toContain('Amended by 0026 (PD-');
         }
         expect('no note here').not.toContain('Amended by 0026 (PD-');
     });
@@ -1148,7 +1173,7 @@ describe('product docs after 0027 (AC-015)', () => {
     it('0027 AC-015: each statement of 0027 section 5 carries its note, 0013 in done/ included', async () => {
         const active = ['0015-focus-on-visibility', '0016-honest-signals', '0017-next-step-everywhere', '0018-overview-and-compact-board', '0019-detail-situation-picture', '0020-native-spec-tree', '0021-next-step-intent-and-guidance', '0022-layout-and-signal-polish', '0023-plan-map-stages-parallel-work', '0024-send-next-step-to-assistant'];
         for (const file of active) {
-            expect(await read(`.specs/active/${file}.md`), file).toContain('Amended by 0027 (PD-');
+            expect(await read(activeOrDoneSpec(file)), file).toContain('Amended by 0027 (PD-');
         }
         for (const file of ['0002-spec-repository-parser', '0013-studio-visual-design', '0025-plan-map-navigation-and-progress', '0026-send-defaults-and-wording', '0028-plan-state-aware-next-step']) {
             expect(await read(`.specs/done/${file}.md`), file).toContain('Amended by 0027 (PD-');
@@ -1161,7 +1186,7 @@ describe('product docs after 0027 (AC-015)', () => {
             ['.specs/done/0006-mission-control-dashboard.md', 1],
             ['.specs/done/0007-spec-board-spec-detail.md', 1],
             ['.specs/active/0017-next-step-everywhere.md', 1],
-            ['.specs/active/0018-overview-and-compact-board.md', 3],
+            ['.specs/done/0018-overview-and-compact-board.md', 3],
             ['.specs/active/0020-native-spec-tree.md', 1],
         ];
         for (const [file, count] of notes) {

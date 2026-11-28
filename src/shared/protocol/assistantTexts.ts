@@ -3,6 +3,7 @@ import type { AssistantId, AssistantTarget } from './assistant';
 export const ASSISTANT_NAMES: Record<AssistantId, string> = {
     'copilot': 'Copilot',
     claudeCode: 'Claude Code',
+    junie: 'Junie',
 };
 
 export function sendOpenedText(name: string): string {
@@ -84,6 +85,62 @@ export function sendOpenedName(name: string, line: string): string {
     return `Opened in ${name}: ${line}`;
 }
 
+export function sendStartingLabel(name: string): string {
+    return `Starting ${name}…`;
+}
+
+export function sendStartingName(name: string, line: string): string {
+    return `Starting ${name}: ${line}`;
+}
+
 export function moreActionsName(line: string): string {
     return `More actions: ${line}`;
+}
+
+export function agentWaitingText(name: string): string {
+    return `${name} is waiting for you in the terminal. Answer it there, then send again. The prompt is copied.`;
+}
+
+export function agentUntrustedText(command: string): string {
+    return `This project is not trusted, so Studio does not start ${command}. The prompt is copied.`;
+}
+
+export function agentNotInstalledText(name: string, command: string): string {
+    return `${name} did not start. Is the ${command} command installed? The prompt is copied.`;
+}
+
+export function agentNotReadyCause(name: string, milliseconds: number): string {
+    return `${name} was not ready within ${milliseconds} ms`;
+}
+
+export function agentNotReadyNowCause(name: string): string {
+    return `${name} was not ready for input`;
+}
+
+export function agentNotInstalledCause(command: string): string {
+    return `the ${command} command was not found on the PATH`;
+}
+
+export const AGENT_UNTRUSTED_CAUSE = 'the project is not trusted';
+
+export const CLAUDE_WAITING_TEXT = agentWaitingText('Claude Code');
+
+export const CLAUDE_NOT_READY_NOW_CAUSE = agentNotReadyNowCause('Claude Code');
+
+export const CLAUDE_NOT_INSTALLED_TEXT = agentNotInstalledText('Claude Code', 'claude');
+
+export const CLAUDE_NOT_INSTALLED_CAUSE = agentNotInstalledCause('claude');
+
+export const CLAUDE_UNTRUSTED_TEXT = agentUntrustedText('claude');
+
+export const CLAUDE_UNTRUSTED_CAUSE = AGENT_UNTRUSTED_CAUSE;
+
+export const TERMINAL_UNAVAILABLE_CAUSE = 'the Terminal plugin is not available';
+
+export function claudeNotReadyCause(milliseconds: number): string {
+    return agentNotReadyCause('Claude Code', milliseconds);
+}
+
+export function terminalCallFailedCause(message: string): string {
+    return `terminal call failed: ${message}`;
 }

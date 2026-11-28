@@ -1,11 +1,12 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent } from 'react';
-import { attachesInTarget, type SendPromptPayload, type SendResultEventPayload, type SendView } from '../../shared/protocol/assistant';
-import { ASSISTANT_NAMES, MORE_ACTIONS_TITLE, moreActionsName, SEND_ITEM_TEXT, sendMainLabel, sendMainName, sendOpenedLabel, sendOpenedName } from '../../shared/protocol/assistantTexts';
+import { attachesInTarget, waitsForStart, type SendPromptPayload, type SendResultEventPayload, type SendView } from '../../shared/protocol/assistant';
+import { ASSISTANT_NAMES, MORE_ACTIONS_TITLE, moreActionsName, SEND_ITEM_TEXT, sendMainLabel, sendMainName, sendOpenedLabel, sendOpenedName, sendStartingLabel, sendStartingName } from '../../shared/protocol/assistantTexts';
 import { COPIED_LABEL, COPY_FAILED_LABEL, COPY_PROMPT_LABEL } from '../../shared/protocol/nextStepTexts';
 import { Glyph } from '../board/icons';
 import { FEEDBACK_MS, type CopyResult } from './CopyButton';
 import { closePopup, setPopup, useIsPopupOpen } from './popup';
+import { beginBusy, busyKey, endBusy, isBusy, subscribeBusy } from './sendBusy';
 
 function attachNamesOf(send: SendView): string | undefined {
     return send.attach === undefined ? undefined : [send.attach, ...(send.attachAlso ?? [])].map((file) => file.name).join(' and ');
@@ -45,6 +46,9 @@ export function SendButton(props: SendButtonProps) {
     const { send, line, sendResult, copyResult } = props;
     const secondary = props.look === 'secondary';
     const name = ASSISTANT_NAMES[send.assistant];
+    const waits = waitsForStart(send);
+    const key = busyKey(send.assistant, line);
+    const busy = useSyncExternalStore(subscribeBusy, () => waits && isBusy(key));
     const arrowId = useId();
     const open = useIsPopupOpen(arrowId);
     const root = useRef<HTMLSpanElement>(null);
@@ -84,6 +88,7 @@ export function SendButton(props: SendButtonProps) {
 
     useEffect(() => {
         if (sendResult === undefined) {
+            pendingSend.current.forEach((_, token) => endBusy(token));
             pendingSend.current.clear();
             seenSend.current = undefined;
             stopTimer();
@@ -92,6 +97,7 @@ export function SendButton(props: SendButtonProps) {
         }
         if (sendResult !== seenSend.current) {
             seenSend.current = sendResult;
+            endBusy(sendResult.token);
             const own = pendingSend.current.get(sendResult.token);
             if (own !== undefined) {
                 pendingSend.current.delete(sendResult.token);
@@ -137,7 +143,7 @@ export function SendButton(props: SendButtonProps) {
         [],
     );
 
-    const offerKey = `${send.assistant}|${send.targets.join(',')}`;
+    const offerKey = `${send.assistant}|${send.terminal === true ? 'terminal' : 'send'}|${send.targets.join(',')}`;
     const lastOffer = useRef(offerKey);
     useLayoutEffect(() => {
         if (lastOffer.current !== offerKey) {
@@ -228,12 +234,18 @@ export function SendButton(props: SendButtonProps) {
     };
 
     const activateSend = (target: SendView['target'], fromMenu = false): void => {
+        if (busy) {
+            return;
+        }
         const token = nextToken();
         pendingSend.current.set(token, { line, name });
+        if (waits) {
+            beginBusy(token, key);
+        }
         if (fromMenu) {
             closeToArrow();
         }
-        props.onSend({ assistant: send.assistant, target, line, ...(send.attach === undefined || !attachesInTarget(send.assistant, target) ? {} : { attach: send.attach.path, ...(send.attachAlso === undefined ? {} : { attachAlso: send.attachAlso.map((file) => file.path) }) }), token });
+        props.onSend({ assistant: send.assistant, target, line, ...(send.attach === undefined || !attachesInTarget(send.assistant, target, send.terminal === true) ? {} : { attach: send.attach.path, ...(send.attachAlso === undefined ? {} : { attachAlso: send.attachAlso.map((file) => file.path) }) }), token });
     };
 
     const activateCopy = (): void => {
@@ -242,11 +254,12 @@ export function SendButton(props: SendButtonProps) {
         props.onCopy(line);
     };
 
-    const idleName = sendMainName(name, send.target, line, attachesInTarget(send.assistant, send.target) ? attachNamesOf(send) : undefined);
+    const startingName = sendStartingName(name, line);
+    const idleName = sendMainName(name, send.target, line, attachesInTarget(send.assistant, send.target, send.terminal === true) ? attachNamesOf(send) : undefined);
     return (
         <span ref={root} className="send-split next-step-copy" onKeyDown={onKeyDown}>
-            <button type="button" className={secondary ? 'copy-button copy-secondary send-main' : 'copy-button send-main'} aria-label={shown?.name ?? idleName} title={shown?.text ?? idleName} onClick={() => activateSend(send.target)}>
-                {shown?.label ?? sendMainLabel(name)}
+            <button type="button" className={secondary ? 'copy-button copy-secondary send-main' : 'copy-button send-main'} aria-label={busy ? startingName : (shown?.name ?? idleName)} title={busy ? startingName : (shown?.text ?? idleName)} {...(busy ? { 'aria-disabled': true, 'aria-busy': true } : {})} onClick={() => activateSend(send.target)}>
+                {busy ? sendStartingLabel(name) : (shown?.label ?? sendMainLabel(name))}
             </button>
             <button ref={arrow} type="button" id={arrowId} className={secondary ? 'send-arrow send-arrow-secondary' : 'send-arrow'} aria-label={moreActionsName(line)} title={MORE_ACTIONS_TITLE} aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? closeToArrow() : openMenu('first'))}>
                 <Glyph kind="chevronDown" />
@@ -254,7 +267,7 @@ export function SendButton(props: SendButtonProps) {
             {open ? (
                 <div ref={menu} role="menu" aria-labelledby={arrowId} className="send-menu">
                     {send.targets.map((target) => (
-                        <button key={target} type="button" role="menuitemradio" aria-checked={target === send.target} tabIndex={-1} onClick={() => activateSend(target, true)}>
+                        <button key={target} type="button" role="menuitemradio" aria-checked={target === send.target} tabIndex={-1} {...(busy ? { 'aria-disabled': true } : {})} onClick={() => activateSend(target, true)}>
                             <span className="send-check">{target === send.target ? <Glyph kind="check" /> : null}</span>
                             {SEND_ITEM_TEXT[target]}
                         </button>
@@ -266,7 +279,7 @@ export function SendButton(props: SendButtonProps) {
                 </div>
             ) : null}
             <span className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
-                {shown === undefined ? '' : shown.text}
+                {busy ? startingName : shown === undefined ? '' : shown.text}
             </span>
         </span>
     );

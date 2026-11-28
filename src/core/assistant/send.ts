@@ -7,7 +7,7 @@ import type { ClipboardPort } from '../ports/board';
 import type { StepUiPort } from '../ports/copyNextStep';
 import type { ClockPort, OutputPort } from '../ports/host';
 import type { AssistantId } from '../../shared/protocol/assistant';
-import { ASSISTANTS } from './assistants';
+import { ASSISTANTS, type AssistantSpec, type AssistantTable } from './assistants';
 import type { AttachmentCheck, AttachmentTarget } from './attachment';
 import type { HandOverPort } from './handOver';
 
@@ -24,19 +24,29 @@ export interface SendDeps {
     attachment?: AttachmentCheck;
     attaching?: (id: AssistantId) => boolean;
     handOver?: HandOverPort;
+    table?: AssistantTable;
 }
 
 export interface Send {
     send(request: SendRequest): Promise<SendOutcomeView>;
 }
 
-class SendFailure extends Error {}
+class SendFailure extends Error {
+    constructor(
+        message: string,
+        readonly notice?: string,
+    ) {
+        super(message);
+    }
+}
 
 function messageOf(reason: unknown): string {
     return reason instanceof Error ? reason.message : String(reason);
 }
 
 export function createSend(deps: SendDeps): Send {
+    const table: AssistantTable = deps.table ?? ASSISTANTS;
+
     async function copied(line: string): Promise<SendOutcomeView> {
         const outcome = await copyLine(deps.clipboard, line);
         return { outcome: outcome.ok ? 'copied' : 'copyFailed', text: outcome.text };
@@ -54,8 +64,19 @@ export function createSend(deps: SendDeps): Send {
         return result;
     }
 
-    async function run(request: SendRequest, isSettled: () => boolean): Promise<string[] | undefined> {
-        const spec = ASSISTANTS[request.assistant];
+    async function noticeFallback(name: string, line: string, cause: string, notice: string): Promise<SendOutcomeView> {
+        const result = await copied(line);
+        if (result.outcome !== 'copied') {
+            deps.ui.warn(sendWarnNotCopiedText(name));
+            deps.output.appendBlock([sendOutputNotCopiedText(name, cause)]);
+            return result;
+        }
+        deps.ui.warn(notice);
+        deps.output.appendBlock([sendOutputCopiedText(name, cause)]);
+        return { outcome: 'copied', text: notice };
+    }
+
+    async function run(request: SendRequest, spec: AssistantSpec, isSettled: () => boolean): Promise<string[] | undefined> {
         const plain = spec.callsFor(request.target, request.line);
         let found: ReturnType<AssistantHostPort['extension']>;
         try {
@@ -64,7 +85,7 @@ export function createSend(deps: SendDeps): Send {
             found = undefined;
         }
         if (found === undefined) {
-            throw new SendFailure(extensionNotFoundCause(spec.extensionId));
+            throw new SendFailure(spec.causes?.unavailable ?? extensionNotFoundCause(spec.extensionId));
         }
         if (!found.active) {
             try {
@@ -91,7 +112,7 @@ export function createSend(deps: SendDeps): Send {
         }
         let calls = plain;
         const unattached: string[] = [];
-        if (request.attach !== undefined && attachesInTarget(request.assistant, request.target) && (deps.attaching?.(request.assistant) ?? spec.attachesSpec)) {
+        if (request.attach !== undefined && attachesInTarget(request.assistant, request.target, spec.terminal === true) && (deps.attaching?.(request.assistant) ?? spec.attachesSpec)) {
             const found: AttachmentTarget[] = [];
             for (const path of [request.attach, ...(request.attachAlso ?? [])]) {
                 const target = deps.attachment === undefined ? undefined : await deps.attachment(path);
@@ -112,7 +133,8 @@ export function createSend(deps: SendDeps): Send {
             try {
                 await deps.host.execute(call.command, call.args);
             } catch (reason) {
-                throw new SendFailure(commandFailedCause(call.command, messageOf(reason)));
+                const message = messageOf(reason);
+                throw new SendFailure(spec.causes === undefined ? commandFailedCause(call.command, message) : spec.causes.failed(message), spec.causes?.notice?.(message));
             }
             if (isSettled()) {
                 return undefined;
@@ -121,20 +143,21 @@ export function createSend(deps: SendDeps): Send {
         return unattached;
     }
 
-    function attempt(request: SendRequest): Promise<SendOutcomeView> {
+    function attempt(request: SendRequest, spec: AssistantSpec): Promise<SendOutcomeView> {
+        const budget = spec.timeoutMs ?? SEND_TIMEOUT_MS;
         const name = ASSISTANT_NAMES[request.assistant];
         return new Promise((resolve) => {
             let settled = false;
-            const fail = (cause: string): void => {
+            const fail = (cause: string, notice?: string): void => {
                 if (settled) {
                     return;
                 }
                 settled = true;
                 timer.dispose();
-                void fallback(name, request.line, cause).then(resolve);
+                void (notice === undefined ? fallback(name, request.line, cause) : noticeFallback(name, request.line, cause, notice)).then(resolve);
             };
-            const timer = deps.clock.setTimeout(() => fail(noResultCause(SEND_TIMEOUT_MS)), SEND_TIMEOUT_MS);
-            run(request, () => settled).then(
+            const timer = deps.clock.setTimeout(() => fail(noResultCause(budget)), budget);
+            run(request, spec, () => settled).then(
                 (unattached) => {
                     if (settled) {
                         return;
@@ -148,7 +171,7 @@ export function createSend(deps: SendDeps): Send {
                     deps.output.appendBlock(unattached.map((path) => attachMissingOutputText(name, path)));
                     resolve({ outcome: 'opened', text: sendOpenedWithoutText(name, unattached.map((path) => path.slice(path.lastIndexOf('/') + 1)).join(', ')) });
                 },
-                (reason: unknown) => fail(reason instanceof SendFailure ? reason.message : messageOf(reason)),
+                (reason: unknown) => (reason instanceof SendFailure ? fail(reason.message, reason.notice) : fail(messageOf(reason))),
             );
         });
     }
@@ -164,11 +187,12 @@ export function createSend(deps: SendDeps): Send {
                 }
                 return result;
             };
-            if (deps.chosen.read() !== request.assistant) {
+            const row = table[request.assistant];
+            if (row === undefined || deps.chosen.read() !== request.assistant) {
                 const result = copied(request.line);
                 return handOver === undefined ? result : result.then(settle);
             }
-            const turn = tail.then(() => attempt(request));
+            const turn = tail.then(() => attempt(request, row));
             tail = turn.catch(() => undefined);
             return handOver === undefined ? turn : turn.then(settle);
         },

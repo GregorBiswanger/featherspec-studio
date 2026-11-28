@@ -1,6 +1,6 @@
 import { isRecord } from './envelope';
 
-export const ASSISTANT_IDS = ['copilot', 'claudeCode'] as const;
+export const ASSISTANT_IDS = ['copilot', 'claudeCode', 'junie'] as const;
 export type AssistantId = (typeof ASSISTANT_IDS)[number];
 
 export type AssistantTarget = 'new' | 'current';
@@ -8,10 +8,17 @@ export type AssistantTarget = 'new' | 'current';
 export const ASSISTANT_TARGETS: Record<AssistantId, readonly AssistantTarget[]> = {
     'copilot': ['new', 'current'],
     claudeCode: ['new'],
+    junie: ['new'],
 };
 
-export function attachesInTarget(assistant: AssistantId, target: AssistantTarget): boolean {
-    return !(assistant === 'copilot' && target === 'current');
+export const ASSISTANT_TARGET_LISTS: Record<AssistantId, readonly (readonly AssistantTarget[])[]> = {
+    'copilot': [ASSISTANT_TARGETS['copilot'], ['current', 'new']],
+    claudeCode: [ASSISTANT_TARGETS.claudeCode, ['current', 'new']],
+    junie: [ASSISTANT_TARGETS.junie, ['current', 'new']],
+};
+
+export function attachesInTarget(assistant: AssistantId, target: AssistantTarget, terminal = false): boolean {
+    return terminal || !(assistant === 'copilot' && target === 'current');
 }
 
 export interface SendAttachment {
@@ -21,10 +28,15 @@ export interface SendAttachment {
 
 export interface SendView {
     assistant: AssistantId;
+    terminal?: true;
     target: AssistantTarget;
     targets: AssistantTarget[];
     attach?: SendAttachment;
     attachAlso?: SendAttachment[];
+}
+
+export function waitsForStart(send: SendView): boolean {
+    return send.terminal === true;
 }
 
 export function isAssistantId(value: unknown): value is AssistantId {
@@ -51,9 +63,13 @@ export function isSendView(value: unknown): value is SendView {
     if (!isRecord(value) || !SEND_VIEW_KEYS.every((key) => key in value)) {
         return false;
     }
+    const withTerminal = 'terminal' in value;
     const withAttach = 'attach' in value;
     const withAlso = 'attachAlso' in value;
-    if (Object.keys(value).length !== SEND_VIEW_KEYS.length + (withAttach ? 1 : 0) + (withAlso ? 1 : 0) || (withAttach && !isSendAttachment(value.attach))) {
+    if (withTerminal && value.terminal !== true) {
+        return false;
+    }
+    if (Object.keys(value).length !== SEND_VIEW_KEYS.length + (withTerminal ? 1 : 0) + (withAttach ? 1 : 0) + (withAlso ? 1 : 0) || (withAttach && !isSendAttachment(value.attach))) {
         return false;
     }
     if (withAlso && (!withAttach || !Array.isArray(value.attachAlso) || value.attachAlso.length === 0 || !value.attachAlso.every(isSendAttachment))) {
@@ -63,8 +79,7 @@ export function isSendView(value: unknown): value is SendView {
     if (!isAssistantId(assistant) || !isAssistantTarget(target) || !Array.isArray(targets)) {
         return false;
     }
-    const own = ASSISTANT_TARGETS[assistant];
-    return targets.length === own.length && own.every((item, index) => targets[index] === item) && own.includes(target);
+    return ASSISTANT_TARGET_LISTS[assistant].some((own) => targets.length === own.length && own.every((item, index) => targets[index] === item) && own.includes(target));
 }
 
 export interface SendRequest {
@@ -98,7 +113,7 @@ export function isSendToken(value: unknown): value is string {
     return typeof value === 'string' && SEND_TOKEN.test(value);
 }
 
-export function isSendPromptPayload(value: unknown): value is SendPromptPayload {
+export function isSendPromptPayload(value: unknown, targetsOf: Readonly<Record<AssistantId, readonly AssistantTarget[]>> = ASSISTANT_TARGETS): value is SendPromptPayload {
     if (!isRecord(value) || !SEND_PROMPT_KEYS.every((key) => key in value)) {
         return false;
     }
@@ -111,7 +126,7 @@ export function isSendPromptPayload(value: unknown): value is SendPromptPayload 
         return false;
     }
     const { assistant, target, line, token } = value;
-    return isAssistantId(assistant) && isAssistantTarget(target) && ASSISTANT_TARGETS[assistant].includes(target) && typeof line === 'string' && line.length > 0 && isSendToken(token);
+    return isAssistantId(assistant) && isAssistantTarget(target) && targetsOf[assistant].includes(target) && typeof line === 'string' && line.length > 0 && isSendToken(token);
 }
 
 const SEND_OUTCOMES: readonly string[] = ['opened', 'copied', 'copyFailed'];

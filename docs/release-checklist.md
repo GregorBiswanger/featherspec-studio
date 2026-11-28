@@ -343,6 +343,27 @@ Evidence for `docs/ux-audit/17-start-step-and-prompt-layout.md` §5 *Prüfen*, s
 - [x] **VSIX rebuilt** at 4304f86: 260.37 KB.
 - [ ] **Practice check** *(Gregor, 17 §5 *Prüfen*, `C:\projects\test`)*: Ready → Set active → T-001, with the new VSIX.
 
+## JetBrains (manual) (0034)
+
+Evidence for spec 0034 AC-040, AC-041 and AC-042; the plugin ZIP is the `plugin-zip` artifact of a green `JetBrains` run, installed with *Settings | Plugins | gear | Install Plugin from Disk…*. A difference to VS Code at the same commit fails a check unless `docs/jetbrains/parity.md` has a row *deliberately different* or *n-a* for it; Gregor adds such a row with its reason, then the check runs again.
+
+- [x] **Rider** (AC-040, Gregor, `C:\projects\test\tip-splitter`): the Hands-On walkthrough from Set up FeatherSpec through the first implemented step, compared view by view with VS Code, in Light, a dark theme (Darcula or Islands Dark) and High Contrast, including a live theme switch. Record Rider's version. — *Done 2026-11-28 (Gregor, recorded by Claude): Rider 2026.3.0.1, plugin `9ab2c38`; Start and T-001 via Send on `tip-split-rider-test`; views compared with VS Code at the same content (2026-11-27); Islands Light, Islands Dark, High Contrast with live switch.*
+- [x] **WebStorm** (AC-041, Gregor): the same walkthrough, comparison and pass rule; record WebStorm's version. — *Done 2026-11-28 (Claude views, Gregor themes): WebStorm 2026.3; views as in Rider and VS Code; live switch to Dark and High Contrast readable; the walkthrough step is covered by Rider (spec 0034 AC-041 amendment 2026-11-28).*
+- [x] **Keyboard and screen reader** (AC-042, Gregor or a delegate, Rider and WebStorm): keyboard only into and out of the panel tab, Find Action and Escape; a screen reader reads tree rows, the status entry and the panel labels as in 0005 AC-023. — *Done 2026-11-26/27 (Gregor): keyboard and Narrator in Rider and WebStorm.*
+- [x] **Without JCEF** (AC-042): start an IDE with `ide.browser.jcef.enabled=false`; the tool window shows the notice with the reason and *Open help* (the README section *JetBrains IDEs*), the status bar says *FeatherSpec unavailable*, the settings page works. — *Done by CI, not by hand: run 45871033008, `no JCEF unsupported` and `no JCEF suspended` green (notice, reason, Open help, status, settings page).*
+- [x] **Cold start on Windows** (AC-040, gate, PD-111): on Gregor's Windows machine, open the project with the ZIP installed. Enter the measured seconds until *core ready* (limit 12 s, R-5) and until the first panel frame after *Open* (limit 1 s, AC-007): core ready 5.8 s, first panel frame 0.686 s. The CI runners only run these budgets as a trend (Windows and macOS, a failure from 1.5 times the budget); this is the check of the user budgets. The CI row for the loading panel covers only the plugin's own part (editor created to placeholder added, PD-111), so the `FEATHERSPEC-TIMING` line is where the time from the click to the placeholder is proven. Over 12 s is a product topic (loading state, warming up after the project start), not a CI topic. To read the panel time instead of a stopwatch, start the IDE with `-Dfeatherspec.probe.handover=true` (Help > Edit Custom VM Options) and find the line `FEATHERSPEC-TIMING open→first-content <ms> (cold|warm)` in `idea.log` (Help > Show Log in Explorer); the first line after the IDE start is the cold value. — *Measured 2026-11-28 (Claude on Gregor's machine, Rider 2026.3.0.1, plugin `9ab2c38`): `FEATHERSPEC-TIMING open→first-content 686 (cold)`; core discovery 5.8 s after project open (idea.log uptimes); VM option removed afterwards.*
+- [x] **Open beside** (AC-040): a file opened from the detail with Ctrl+click opens in a split beside the panel; if it opens in the current window, note the IDE version. — *Done 2026-11-28 (Claude, Rider 2026.3.0.1): *Open plan* in the detail opened the plan in a split beside the Studio tab.*
+
+## Send in JetBrains (manual) (0035)
+
+Evidence for spec 0035 AC-027 and AC-053; plugin ZIP, Rider 2026.3 and `C:\projects\test\tip-splitter` as in the 0034 section. Record the versions of Rider, the Terminal plugin, Junie, Claude Code and GitHub Copilot (CLI).
+
+- [x] **Send to Claude Code** (AC-027): *Assistant* Claude Code; in the `NS-7-start` situation the main part puts the prompt with two `@` mentions into a running `claude` tab, and with no such tab into a new `Claude Code` tab after `claude` is ready; nothing is sent; Enter in the tab sends it with both files. — *Done 2026-11-27/28 (Gregor, Rider 2026.3.0.1, Claude Code 2.1.296): running tab and new tab, both `@` files, nothing sent, Enter sends.*
+- [x] **Send to Junie and Send to Copilot** (AC-053): each with its CLI on the PATH, in the `NS-7-start` situation: the prompt with its two `@` mentions in a running agent tab, a new tab `Junie` or `GitHub Copilot` otherwise; nothing sent, no escape characters; the waiting text at the trust or login screen; Safe Mode starts no tab; note whether the `@` paths become file references (A-011) and whether the paste mode holds (A-010). — *Done 2026-11-28 (Gregor, Rider 2026.3.0.1, Terminal plugin bundled, Junie 26.11.3, GitHub Copilot CLI 1.0.116/1.0.117): prompt and both files in the input, nothing sent; the GitHub Copilot loading screen shows the waiting text; Safe Mode starts no tab. Not seen by hand: a real trust or login screen (covered by `AgentReplayTest`).*
+- [x] **Options and setting** (AC-053): without the CLI on the PATH the option is greyed out with its reason and the hint shows (AC-056); unset follows Junie; a change of *Assistant* shows in the panel without an IDE restart. — *Done 2026-11-26/28 (Gregor): greyed-out options with reason and hint; unset follows Junie (`EffectiveAssistantTest`); change shows without restart.*
+- [x] **IDE-managed Junie** (AC-054, AC-055, AC-056): Rider with Junie only as the AI Assistant's agent (no `junie` on the PATH): the option `Junie` is selectable, Send to Junie opens a tab `Junie` that starts the agent from `acp-agents/junie/<version>` and types the prompt without Enter; Claude Code and GitHub Copilot without their command are greyed out with the reason. — *Done 2026-11-27/28 (Gregor, Rider 2026.3.0.1): IDE-managed Junie 26.11.3 found under `acp-agents/junie`, tab `Junie`, prompt typed without Enter.*
+- [x] **VS Code** (AC-053): the empty state with Send to Copilot on a project without specs. — *Done by tests (empty-state step in core and webview, spec 0035 T-004) and CI run 46105146492.*
+
 ## Go
 
 - [x] **Repository visibility** (public, 2026-11-20): the Marketplace page loads the README screenshots from
@@ -357,3 +378,41 @@ Evidence for `docs/ux-audit/17-start-step-and-prompt-layout.md` §5 *Prüfen*, s
 - [x] **Published 2026-11-20** by Gregor's Go: run 44761333126 on `main` `bf236fc`, Marketplace `GregorBiswanger.featherspec-studio` 0.1.0, Visualization and AI; README images load from the public repository. All boxes ticked → Go → `gh workflow run publish.yml -f confirm=publish` (the workflow runs the unit
   suite and `npx @vscode/vsce publish --oidc`). Alternative without the workflow: `npx @vscode/vsce package`
   and upload the `.vsix` by hand on the publisher management page.
+
+## JetBrains Marketplace and VS Code 0.2.0 (0036)
+
+Evidence for spec 0036 AC-013, AC-018, AC-023, AC-024 and AC-030 to AC-033; the order of the steps is spec §5. Write the dates and values here, never a secret (AC-030).
+
+Preparation (AC-030, spec §6.10, done before the sign run):
+
+- [ ] **1. JetBrains Account** on plugins.jetbrains.com: date ___
+- [ ] **2. Vendor profile** with website and e-mail, trader or non-trader status declared: date ___
+- [ ] **3. Marketplace Developer Agreement**, accepted at the first upload: date ___
+- [ ] **4. Certificate** (`private_encrypted.pem`, `chain.crt`, plain key deleted, key and password in the password manager): created ___, expires ___ (365 days after creation)
+- [ ] **5. GitHub environment** `jetbrains-marketplace`: required reviewer `GregorBiswanger`, deployment restricted to tags `jetbrains-v*`: date ___
+- [ ] **6. Environment secrets** `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, `PRIVATE_KEY_PASSWORD`: date ___; `PUBLISH_TOKEN` after the 0.1.0 approval (OP-015): date ___
+- [ ] **8. Every Go** of spec §3 written here or in the PR: dates ___
+
+Versions and G0 (AC-013, AC-023, AC-024):
+
+- [ ] **AC-013 verifier versions** on the day of G2 (___): newest stable IntelliJ IDEA ___, WebStorm ___, Rider ___, PyCharm ___
+- [x] **AC-023 G0** (2026-11-28): 0034 and 0035 in `done/`; the boxes of *JetBrains (manual)* and *Send in JetBrains (manual)* ticked; the cold-start values below measured — *0034 and 0035 in `done/` since `19b68a7`.*
+- [x] **AC-024 cold start** (2026-11-28): core ready 5.8 s (limit 12 s); first panel frame 0.686 s (limit 1 s). Above a limit the release stops until a fix ships first, or a release names the value in its notes — *both below the limits.*
+
+Marketplace page (AC-018, at the first upload):
+
+- [ ] **AC-018** (___): licence MIT with its link, source code, issue tracker and documentation links, tags from the Marketplace list, three Rider screenshots of 1280 × 800; every link and picture loads
+
+Order of the steps (AC-034, spec §5); each line gets its date and run ID:
+
+- [ ] **Step 1** G0 holds (§6.12): ___
+- [ ] **Step 2** §6.2 to §6.8 built on `jetbrains-host`; every job of `ci.yml` and `jetbrains.yml` green at one head: run ___
+- [ ] **Step 3** Preparation list above, in parallel with step 2
+- [ ] **Step 4** Gregor's Go, PR opened and merged with a merge commit; CI on `main` green: PR ___, merge commit ___
+- [ ] **Step 5** Tags `jetbrains-v0.1.0` and `v0.2.0` on the release commit, `v0.1.0` on `bf236fc`: ___
+- [ ] **Step 6** Sign run at `jetbrains-v0.1.0` with the environment approved (AC-030, AC-031): run ___, SHA-256 of `plugin-zip-signed` ___
+- [ ] **Step 7** First upload of the signed ZIP by hand (AC-031): date ___
+- [ ] **Step 8** JetBrains review (AC-031): upload ___, approval ___, review remarks ___ (a rejection ships as 0.1.1 with a new tag)
+- [ ] **Step 9** Install check in Rider and WebStorm (AC-032): Rider ___ version ___, WebStorm ___ version ___, no signature warning ___, the Studio opens on `C:\projects\test\tip-splitter` ___
+- [ ] **Step 10** `publish.yml` for VS Code 0.2.0 (AC-033): run ___, VS Code Marketplace shows `GregorBiswanger.featherspec-studio` 0.2.0 ___
+- [ ] **Step 11** GitHub releases, wiki line and cleanup (§6.11): ___

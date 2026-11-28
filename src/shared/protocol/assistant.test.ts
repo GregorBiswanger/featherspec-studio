@@ -4,9 +4,9 @@ import { ASSISTANT_NAMES } from './assistantTexts';
 
 describe('0024 AC-002: the assistant ids, targets and names', () => {
     it('two assistants with the targets of §6.2 and the names of §7', () => {
-        expect([...ASSISTANT_IDS]).toEqual(['copilot', 'claudeCode']);
-        expect(ASSISTANT_TARGETS).toEqual({ 'copilot': ['new', 'current'], claudeCode: ['new'] });
-        expect(ASSISTANT_NAMES).toEqual({ 'copilot': 'Copilot', claudeCode: 'Claude Code' });
+        expect([...ASSISTANT_IDS]).toEqual(['copilot', 'claudeCode', 'junie']);
+        expect(ASSISTANT_TARGETS).toEqual({ 'copilot': ['new', 'current'], claudeCode: ['new'], junie: ['new'] });
+        expect(ASSISTANT_NAMES).toEqual({ 'copilot': 'Copilot', claudeCode: 'Claude Code', junie: 'Junie' });
     });
 
     it('isAssistantId accepts the two ids and nothing else', () => {
@@ -43,7 +43,8 @@ describe('0024 AC-004: the send view guard', () => {
         expect(isSendView({ ...claude, target: 'current' })).toBe(false);
         expect(isSendView({ ...claude, targets: ['new', 'current'] })).toBe(false);
         expect(isSendView({ ...viewA, targets: ['new'] })).toBe(false);
-        expect(isSendView({ ...viewA, targets: ['current', 'new'] })).toBe(false);
+        expect(isSendView({ ...viewA, targets: ['current'] })).toBe(false);
+        expect(isSendView({ ...viewA, targets: ['current', 'new'] })).toBe(true);
         expect(isSendView({ ...viewA, targets: ['new', 'other'] })).toBe(false);
     });
 });

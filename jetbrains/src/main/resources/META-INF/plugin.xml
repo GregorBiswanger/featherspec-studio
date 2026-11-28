@@ -1,0 +1,58 @@
+<idea-plugin>
+    <id>com.gregorbiswanger.featherspec.studio</id>
+    <name>FeatherSpec Studio</name>
+    <vendor url="https://github.com/GregorBiswanger/featherspec-studio">Gregor Biswanger</vendor>
+    <description><![CDATA[
+<p>FeatherSpec Studio is the visual command center for spec-driven development with FeatherSpec: it reads your specs, plans and Memory Bank, shows where every spec stands, and names each spec's next FeatherSpec step.</p>
+<ul>
+<li><b>Specs tool window</b>: your specs in four groups, each with its next step.</li>
+<li><b>Overview, Board and Plan map</b> in an editor tab, in the colours of your IDE theme.</li>
+<li><b>Copy prompt</b>: the exact FeatherSpec prompt on your clipboard, ready to paste into your AI assistant.</li>
+<li><b>Send to Junie, Claude Code or GitHub Copilot</b> types the prompt and its file mentions into that assistant's command-line agent in the IDE terminal (<code>junie</code>, <code>claude</code>, <code>copilot</code>); when you click it, it may start the agent in a new terminal tab. It never presses Enter. An assistant can be chosen only while its command is on the IDE's PATH (Junie also as the agent that AI Assistant installs); the others are listed greyed out with the reason.</li>
+</ul>
+<p>The Studio sends nothing. It is local and read-only: no account, no telemetry; the one network call is the FeatherSpec download you start with Set up FeatherSpec. It needs the IDE's embedded browser (JCEF).</p>
+<p>It runs in IntelliJ-based IDEs from version 2025.3.1: Rider, WebStorm, PhpStorm, IntelliJ IDEA, PyCharm, GoLand, CLion, RubyMine and RustRover. It is tested in Rider and WebStorm; the other IDEs are checked with the JetBrains Plugin Verifier.</p>
+<p>Junie, Claude Code and GitHub Copilot are products of their owners; FeatherSpec Studio works with them and is not affiliated with them. Source, documentation and privacy: <a href="https://github.com/GregorBiswanger/featherspec-studio">github.com/GregorBiswanger/featherspec-studio</a>.</p>
+]]></description>
+    <change-notes><![CDATA[
+<p>First release on the JetBrains Marketplace: the Specs tool window, Overview, Board and Plan map, the status bar entry and the settings, with the same next steps as the VS Code extension. The setting Assistant offers Send to Junie, Claude Code and GitHub Copilot, which type into the command-line agent in the IDE terminal and never press Enter; Copy prompt stays in every menu. Full history: CHANGELOG.md on GitHub.</p>
+]]></change-notes>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.jcef</depends>
+    <depends optional="true" config-file="featherspec-terminal.xml">org.jetbrains.plugins.terminal</depends>
+    <applicationListeners>
+        <listener class="com.gregorbiswanger.featherspec.studio.ports.PluginEvents" topic="com.intellij.ide.plugins.DynamicPluginListener"/>
+    </applicationListeners>
+    <extensions defaultExtensionNs="com.intellij">
+        <fileEditorProvider implementation="com.gregorbiswanger.featherspec.studio.panel.StudioEditorProvider"/>
+        <postStartupActivity implementation="com.gregorbiswanger.featherspec.studio.StudioStartup"/>
+        <postStartupActivity implementation="com.gregorbiswanger.featherspec.studio.probe.ProbeAutoRun"/>
+        <iconMapper mappingFile="FeatherSpecStudioIconMappings.json"/>
+        <toolWindow id="FeatherSpec Studio" anchor="left" icon="/icons/toolWindow.svg" factoryClass="com.gregorbiswanger.featherspec.studio.tree.StudioToolWindowFactory"/>
+        <applicationConfigurable parentId="tools" id="featherspec.studio.settings" displayName="FeatherSpec Studio" instance="com.gregorbiswanger.featherspec.studio.settings.StudioConfigurable"/>
+        <notificationGroup id="FeatherSpec Studio" displayType="BALLOON"/>
+        <statusBarWidgetFactory id="featherspec.studio.status" implementation="com.gregorbiswanger.featherspec.studio.status.StudioStatusWidgetFactory"/>
+    </extensions>
+    <actions>
+        <action id="featherspec.studio.open" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Open" icon="AllIcons.Actions.Preview"/>
+        <action id="featherspec.studio.openOverview" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Open Overview"/>
+        <action id="featherspec.studio.openBoard" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Open Board"/>
+        <action id="featherspec.studio.openPlanMap" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Open Plan Map"/>
+        <action id="featherspec.studio.copyNextStep" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Copy Next Step" icon="AllIcons.Actions.Copy"/>
+        <action id="featherspec.studio.setup" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Set Up FeatherSpec"/>
+        <action id="featherspec.studio.copyMergePrompt" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Copy Merge Prompt"/>
+        <action id="featherspec.studio.selectProject" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Select Project"/>
+        <action id="featherspec.studio.refresh" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Refresh" icon="AllIcons.Actions.Refresh"/>
+        <action id="featherspec.studio.openSettings" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="FeatherSpec Studio: Open Settings" icon="AllIcons.General.GearPlain"/>
+        <action id="featherspec.studio.tree.copyNextStep" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="Copy Next Step" icon="AllIcons.Actions.Copy"/>
+        <action id="featherspec.studio.tree.openSpec" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="Open Spec"/>
+        <action id="featherspec.studio.tree.openPlan" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="Open Plan"/>
+        <action id="featherspec.studio.tree.showInPlanMap" class="com.gregorbiswanger.featherspec.studio.actions.StudioAction" text="Show in Plan Map"/>
+        <group id="featherspec.studio.TreePopup">
+            <reference ref="featherspec.studio.tree.openSpec"/>
+            <reference ref="featherspec.studio.tree.openPlan"/>
+            <reference ref="featherspec.studio.tree.showInPlanMap"/>
+            <reference ref="featherspec.studio.tree.copyNextStep"/>
+        </group>
+    </actions>
+</idea-plugin>

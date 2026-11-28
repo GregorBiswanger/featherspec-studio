@@ -1,55 +1,55 @@
 # Active Context
 
-Last updated: 2026-11-20
-Current branch: release-polish
+Last updated: 2026-11-28
+Current branch: jetbrains-host
 Current phase: act
 
 ## Now
-- Release polish on `release-polish` (fix PR after PR #2): 0033 is Implemented 2026-11-20, its plan is archived; 0032 is Implemented 2026-11-20, its plan is archived. Round 3: 0026 (Send defaults and wording) is Implemented 2026-11-19; its plan is archived.
-- 0029 (onboarding before setup) is Implemented 2026-11-20; its plan is archived.
-- 0021–0024 are implemented; their specs stay In Progress in `active/`.
-- Waits for: CI on PR #3, Gregor's practice checks (17 §5 for 0033, 16 §4.1 for 0032) and AC-017 on `tip-splitter` for 0027 (C-2 not needed, PD-091), Gregor's checklist ([docs/release-checklist.md](../docs/release-checklist.md)), then a fresh `/sdd-compile` per spec.
+- 0034 and 0035 done (`/sdd-lifecycle` 2026-11-28) on `jetbrains-host`: all acceptance criteria verified (CI run 46105146492 at `b411fd7`, 25/25 jobs; Gregor's RESTPRUEFUNG-2 and the cold start 686 ms), no open checks. Next: 0036 release, T-008 PR after Gregor's go.
+- Other work waits: CI on PR #3, Gregor's practice checks (17 §5 for 0033, 16 §4.1 for 0032), AC-017 on `tip-splitter` for 0027, Gregor's checklist ([docs/release-checklist.md](../docs/release-checklist.md)), then a fresh `/sdd-compile` per spec.
+- 0014–0017, 0020–0024, 0027 are implemented; their specs stay In Progress in `active/` until Gregor's manual checks are recorded (briefs 2026-11-26: traceability normalised, CI 45728313993 at `6b75ef0` recorded; open `manual:` rows per plan).
 
 ## Active Spec
+- [0036](../.specs/active/0036-jetbrains-marketplace-release.md) / [plan](../.specs/active/0036-jetbrains-marketplace-release.plan.md): T-001…T-005, T-007 ticked; T-006 waits on gate 4 (Blockers); G0 first.
 - [0027](../.specs/active/0027-attach-spec-when-sending.md) / [plan](../.specs/active/0027-attach-spec-when-sending.plan.md): Send attaches the spec for Copilot and Claude Code in every version (PD-091), T-001…T-011 verified; AC-016, AC-017, AC-020 are Gregor's or the orchestrator's.
 - [0024](../.specs/active/0024-send-next-step-to-assistant.md) / [plan](../.specs/active/0024-send-next-step-to-assistant.plan.md): Send to Copilot / Claude Code, T-001…T-022 verified; AC-016…AC-019 are Gregor's; OP-004 closed by PD-078.
 - [0023](../.specs/active/0023-plan-map-stages-parallel-work.md) / [plan](../.specs/active/0023-plan-map-stages-parallel-work.plan.md): Plan map, T-001…T-017; AC-018 real window, AC-019, AC-020 are Gregor's.
 - [0022](../.specs/active/0022-layout-and-signal-polish.md) / [plan](../.specs/active/0022-layout-and-signal-polish.plan.md): layout and signals, T-001…T-022; AC-020, AC-021 are Gregor's.
 - [0021](../.specs/active/0021-next-step-intent-and-guidance.md) / [plan](../.specs/active/0021-next-step-intent-and-guidance.plan.md): intent and guidance, T-001…T-016; AC-022 real window, AC-023…AC-025 are Gregor's.
 - [0020](../.specs/active/0020-native-spec-tree.md) / [plan](../.specs/active/0020-native-spec-tree.plan.md): native Specs tree, T-001…T-025; AC-022 on `tip-splitter` is Gregor's.
-- [0019](../.specs/active/0019-detail-situation-picture.md) / [plan](../.specs/active/0019-detail-situation-picture.plan.md): detail as side panel, T-001…T-016; AC-022 round 2 real window.
-- [0018](../.specs/active/0018-overview-and-compact-board.md) / [plan](../.specs/active/0018-overview-and-compact-board.plan.md): Overview and compact Board, T-001…T-014; AC-031 parts are Gregor's.
 - [0017](../.specs/active/0017-next-step-everywhere.md) / [plan](../.specs/active/0017-next-step-everywhere.plan.md): next step everywhere, T-001…T-012; AC-026 is Gregor's.
 - [0016](../.specs/active/0016-honest-signals.md) / [plan](../.specs/active/0016-honest-signals.plan.md): honest signals, T-001…T-013; AC-025 Hands-On is Gregor's.
 - [0015](../.specs/active/0015-focus-on-visibility.md) / [plan](../.specs/active/0015-focus-on-visibility.plan.md): focus on visibility, T-001…T-020; M-1 (AC-030) is Gregor's.
 - [0014](../.specs/active/0014-setup-featherspec-from-studio.md) / [plan](../.specs/active/0014-setup-featherspec-from-studio.plan.md): setup from the Studio; M-2 with the button is Gregor's.
 - Completed: 0001…0007, 0013 in `done/`; 0008…0012 are Deprecated (successor 0015); plans frozen in `plan-archive/`.
-- Completed 2026-11-19: [0025](../.specs/done/0025-plan-map-navigation-and-progress.md) ([plan](../.specs/plan-archive/0025-plan-map-navigation-and-progress.2026-11-19.plan.md)) and [0028](../.specs/done/0028-plan-state-aware-next-step.md) ([plan](../.specs/plan-archive/0028-plan-state-aware-next-step.2026-11-19.plan.md)).
-- Completed 2026-11-19: [0026](../.specs/done/0026-send-defaults-and-wording.md) ([plan](../.specs/plan-archive/0026-send-defaults-and-wording.2026-11-19.plan.md)).
-- Completed 2026-11-20: [0033](../.specs/done/0033-start-via-lifecycle-plan-attachment-prompt-layout.md) ([plan](../.specs/plan-archive/0033-start-via-lifecycle-plan-attachment-prompt-layout.2026-11-20.plan.md)); Gregor's practice check (17 §5 *Prüfen*), a fresh `/sdd-compile` and CI are open.
-- Completed 2026-11-20: [0032](../.specs/done/0032-release-polish.md) ([plan](../.specs/plan-archive/0032-release-polish.2026-11-20.plan.md)); Gregor's practice check (16 §4.1), the compile (READY at 3e09514) and CI are open.
-- Completed 2026-11-20: [0031](../.specs/done/0031-send-on-follow-up-lines.md) ([plan](../.specs/plan-archive/0031-send-on-follow-up-lines.2026-11-20.plan.md)); T-003 (preview, orchestrator), AC-009 (Gregor) and CI on PR #2 are open.
-- Completed 2026-11-20: [0030](../.specs/done/0030-clarified-step-quiet-attach-tip.md) ([plan](../.specs/plan-archive/0030-clarified-step-quiet-attach-tip.2026-11-20.plan.md)); AC-013 (Gregor) and CI on PR #2 are open.
-- Completed 2026-11-20: [0029](../.specs/done/0029-onboarding-before-setup.md) ([plan](../.specs/plan-archive/0029-onboarding-before-setup.2026-11-20.plan.md)); AC-014 (Gregor) and CI on PR #2 are open.
+- Completed 2026-11-28: [0034](../.specs/done/0034-studio-for-jetbrains-ides.md) ([plan](../.specs/plan-archive/0034-studio-for-jetbrains-ides.2026-11-28.plan.md)); all criteria verified at `dec11c3`.
+- Completed 2026-11-28: [0035](../.specs/done/0035-send-and-copy-for-each-assistant-in-jetbrains.md) ([plan](../.specs/plan-archive/0035-send-and-copy-for-each-assistant-in-jetbrains.2026-11-28.plan.md)).
+- Completed 2026-11-26: [0018](../.specs/done/0018-overview-and-compact-board.md) ([plan](../.specs/plan-archive/0018-overview-and-compact-board.2026-11-26.plan.md)), [0019](../.specs/done/0019-detail-situation-picture.md) ([plan](../.specs/plan-archive/0019-detail-situation-picture.2026-11-26.plan.md)); READY at `6b75ef0`.
+- Completed 2026-11-19: 0025, 0026, 0028 (`done/`, plans in `plan-archive/`).
+- Completed 2026-11-20: [0029](../.specs/done/0029-onboarding-before-setup.md), [0030](../.specs/done/0030-clarified-step-quiet-attach-tip.md), [0031](../.specs/done/0031-send-on-follow-up-lines.md); plans in `plan-archive/`.
+- Completed 2026-11-20: [0032](../.specs/done/0032-release-polish.md), [0033](../.specs/done/0033-start-via-lifecycle-plan-attachment-prompt-layout.md); plans in `plan-archive/`; CI on PR #2 open.
 
 ## Changed Recently
-- 0033 (PD-096, PD-097): Start step `/sdd-lifecycle <spec> In Progress` for a Ready spec in `backlog/`, spec and plan attached; Implement attaches the plan only; paths break after `/` only. Windows at 4304f86 green; preview clean.
-- 0032 (PD-093…PD-095): Tip `Use a new chat with a strong model, and allow web search.` where a step writes a plan, `Then:`/`Or:` on follow-up lines, `When T-004 is back: …` for a partial return, no attachment for Copilot's current chat (update sentence in the `(?)` below 1.11.0), Send on its own row.
-- 0030 (PD-092): a hand-over of `/sdd-clarify` plus a changed spec file makes the Backlog next step `Write the plan`; no attachment line; coach reads `Tip: Use …`. 0031: each follow-up line (NS-9, NS-5, NS-6) has its own secondary Send, Tip and attachment (`FOLLOW_UP_CASE`).
+- 2026-11-28: 0034 and 0035 moved to `done/`, plans archived.
+- 2026-11-26: 0018 and 0019 moved to `done/`; traceability of 0014–0017, 0020–0024, 0027 normalised, 0022 got AC-030/AC-031, 0027 rows follow PD-091, 0030, 0033.
+- 2026-11-26: 0036 T-005, T-007 built (CHANGELOG 0.2.0 Unreleased, checklist section); T-006 version and README built.
 
 ## Decisions in Flight
 - `AGENTS.md` stays above its 200-line target: the template body alone is 200 lines; further eviction would edit template wiring, Gregor's call.
-- Publisher ID `GregorBiswanger` is confirmed (2026-11-17).
 
 ## Blockers / Questions
-- Gregor's manual checks stay in the specs: 0025 AC-022 real window, AC-023, AC-024; 0026 AC-017, AC-019; 0028 AC-015; 0029 AC-014; 0030 AC-013; 0031 AC-009; 0032 practice check (16 §4.1); 0033 practice check (17 §5); 0027 AC-016, AC-017, AC-020.
+- 0036 gate 4: `problems.test.ts` AC-005 red on spec 0038's status, not 0036; Gregor decides.
+- `AGENTS.md` at 14991/15000 bytes (boundary detail moved to `core.md`).
+- Gregor's manual checks stay in the specs: 0014 AC-026; 0015 AC-030; 0016 AC-025; 0017 AC-026; 0020 AC-022; 0021 AC-022 (real window), AC-023…AC-025; 0022 AC-020, AC-021; 0023 AC-018…AC-020; 0024 AC-016…AC-019; 0027 AC-017, AC-020.
+- Also Gregor's: 0025 AC-022 real window, AC-023, AC-024; 0026 AC-017, AC-019; 0028 AC-015; 0029 AC-014; 0030 AC-013; 0031 AC-009; 0032 (16 §4.1); 0033 (17 §5).
 
 ## Next
-1. 0033: Gregor's practice check on `C:\projects\test` (Ready → Set active → T-001, new VSIX), then a fresh `/sdd-compile` and CI.
-2. 0032: compile READY at 3e09514; CI on PR #3, VSIX to Gregor for 16 §4.1, then the release checklist.
-3. Finish 0027 (spec and plan are in `.specs/active/`, the plan's handoff names the next step).
-4. 0029 and 0030: CI on PR #2, then Gregor's AC-014 and AC-013; the other specs' CI items run on the same PR.
-5. 0031: AC-009 Gregor; CI on PR #2
+1. 0036 release: T-008 PR after Gregor's go (gate 4 first, see Blockers).
+2. 0033: Gregor's practice check on `C:\projects\test` (Ready → Set active → T-001, new VSIX), then a fresh `/sdd-compile` and CI.
+3. 0032: compile READY at 3e09514; CI on PR #3, VSIX to Gregor for 16 §4.1, then the release checklist.
+4. 0027: Gregor's AC-017 and AC-020, then `/sdd-compile`.
+5. 0029 and 0030: CI on PR #2, then Gregor's AC-014 and AC-013; the other specs' CI items run on the same PR.
+6. 0031: AC-009 Gregor; CI on PR #2
 
 ## Validation
-- Windows at 4304f86: unit 3900/8 + 35 timing, npm test 34+1+1+1, exit 0; VSIX 260.37 KB.
+- `6b75ef0` (2026-11-26): node + webview 4485/6 skipped, timing 35/35, check-types 0, eslint 0, guards 75/75; CI 45728313993 as above. Windows at 4304f86: unit 3900/8 + 35 timing, npm test 34+1+1+1.
