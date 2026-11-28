@@ -1,9 +1,9 @@
 # Plan — JetBrains Marketplace release
 
-**Spec:** [0036-jetbrains-marketplace-release.md](0036-jetbrains-marketplace-release.md)
-**Status:** In Progress
-**Last updated:** 2026-11-26
-**Current step:** T-006 is blocked by gate 4 (`problems.test.ts` on backlog spec 0038; Gregor decides). T-008 waits for G0.
+**Spec:** [0036-jetbrains-marketplace-release.md](../done/0036-jetbrains-marketplace-release.md)
+**Status:** Done
+**Last updated:** 2026-11-28
+**Current step:** —
 
 ## Approach
 
@@ -169,7 +169,7 @@ Parallel: stage 1 — T-001, T-002 and T-003 share no file and each has its own 
   changes one line, README sentences, anchor heading `## JetBrains IDEs` unchanged.
 - **Verify:** `npx vitest run --project node src/adapters/node/release0036.test.ts src/adapters/node/docsScan.test.ts`;
   `npm run package && node jetbrains/guards/vsixFiles.mjs`; techContext gates 1–5.
-- [x] **Verified (T-006):** 2026-11-27 — release0036 and docsScan green; `npm run package` + vsixFiles guard 11 files; `npm run compile` 0; gates 1–5 green after the 0038 status fix (`npm run test:unit` 4502 + 35 passed). not ticked: gate 4 (`npm run test:unit`) red, see Notes.
+- [x] **Verified (T-006):** 2026-11-27 — release0036 and docsScan green; `npm run package` + vsixFiles guard 11 files; `npm run compile` 0; gates 1–5 green after the 0038 status fix (`npm run test:unit` 4502 + 35 passed). (the first run on 2026-11-26 had gate 4 red on the status of 0038, see Notes).
 - **Notes:** red first (`release0036.test.ts` 4 of 14 red: version, lock, README Marketplace path, old sentence). Green after the edit: `release0036` + `docsScan` + `docs0035` + `docs0035Review20B` + `docs0035PD112` 241/241; `npm run package` exit 0 (check-types, lint, bundle); `node jetbrains/guards/vsixFiles.mjs` matches the 11-file snapshot (`npx --yes @vscode/vsce ls` ran through the proxy); `npm run compile` exit 0. Gate 4: `npm run test:unit` 4498 passed, 1 failed: `src/core/lifecycle/problems.test.ts` AC-005 on `.specs/backlog/0038-panel-survives-dynamic-plugin-loading.md` (`**Status:** Backlog` is no known value and the folder does not match), present since `c957afa`, not from 0036; not edited here (not this task's file, Ask first). The AC-019 "diff against main" test was green before the edit (`main` holds the same bytes as `bf236fc` apart from the version), so its negative control is the second changed line. The lock's version lines: the first `"version"` at two spaces and the first at six spaces (the root package).
 
 ### T-007 — Checklist section and docs sync
@@ -206,7 +206,7 @@ Parallel: stage 1 — T-001, T-002 and T-003 share no file and each has its own 
   (or `git push origin <tags>`).
 - **Verify:** `git cat-file -t v0.2.0 jetbrains-v0.1.0 v0.1.0` → `tag`; `git rev-list -n 1` of each; `git show v0.2.0:package.json`
   and `git show jetbrains-v0.1.0:jetbrains/build.gradle.kts` carry the versions; `git ls-remote --tags origin`.
-- [ ] **Verified (T-009):** —
+- [x] **Verified (T-009):** 2026-11-28 · Gregor's Go; `gh pr merge 5 --merge` → merge commit `0352efa`; `ci.yml` run 46172714204 on it green (ubuntu, windows); `git show 0352efa:package.json` version 0.2.0, `0352efa:jetbrains/build.gradle.kts` version 0.1.0, `bf236fc:package.json` 0.1.0; annotated tags `v0.2.0`, `jetbrains-v0.1.0` (→ `0352efa`) and `v0.1.0` (→ `bf236fc`) with the messages of §6.1 (`git for-each-ref` objecttype `tag`), pushed; `git ls-remote --tags origin` lists all three with their peeled commits.
 - **Notes:** —
 
 ### T-010 — Sign run (gate G3)
@@ -216,8 +216,8 @@ Parallel: stage 1 — T-001, T-002 and T-003 share no file and each has its own 
   -f mode=sign -f confirm=publish` and approves the environment; the agent reads the run, downloads `plugin-zip-signed`, records
   its SHA-256 and hands it to Gregor for the first upload (AC-031); a red run stops here.
 - **Verify:** `gh run view <id>`: every step green, `publishPlugin` absent; `node jetbrains/guards/pluginZip.mjs <signed zip>`.
-- [ ] **Verified (T-010):** —
-- **Notes:** —
+- [x] **Verified (T-010):** 2026-11-28 · preparation items 1–6 and 8 in the checklist (item 5's tag rule `jetbrains-v*` set by Gregor's Go via the API; reviewer and the three secrets checked by name only); `gh workflow run jetbrains-release.yml --ref jetbrains-v0.1.0 -f mode=sign -f confirm=publish` → run 46174552383, environment approved by Gregor; every step green, `publishPlugin` skipped; artifact `plugin-zip-signed` (`featherspec-studio-signed.zip`, 1 045 975 bytes) SHA-256 `aa3f65e0e37d320a382c4f6844bef3afa92c4e4d30f60b06980b0b47a12ca1c9`; inside: `plugin.xml` id `com.gregorbiswanger.featherspec.studio`, version 0.1.0, since-build 253.29346, no until-build. First upload 2026-11-28 by Claude in Gregor's Chrome on his request: plugin 36558, MIT, source code, tags AI and Productivity, documentation and issue tracker set; JetBrains mails: "pending review" and verifier "Compatible" on IntelliJ IDEA 2025.3.6.3, 2026.1.5.2, 2026.2.5.1, 2026.3.1 rc.
+- **Notes:** `pluginZip.mjs` on Windows needs `unzip` (absent); run in the Linux sandbox it reports "not byte-identical to the dist file" only because the local `dist/` is a `compile` build, not the `package` build the release uses — the run's own step *Check the signed plugin ZIP* is green. Verifier mail: 1–2 scheduled-for-removal and 15–20 deprecated API usages → spec 0041 AC-005.
 
 ### T-011 — VS Code publish and GitHub releases (after G4)
 
@@ -226,7 +226,7 @@ Parallel: stage 1 — T-001, T-002 and T-003 share no file and each has its own 
   `gh release create jetbrains-v0.1.0` with the 0.2.0 section as notes, the signed ZIP attached to the latter.
 - **Verify:** `gh release view v0.2.0`, `gh release view jetbrains-v0.1.0 --json assets`; the `publish.yml` run green; the VS Code
   Marketplace shows 0.2.0 (Gregor).
-- [ ] **Verified (T-011):** —
+- [x] **Verified (T-011):** 2026-11-28 · by the amendment of 2026-11-28 before the JetBrains approval: `publish.yml` run 46185758310 on `main` `0352efa` green (unit suite, `vsce publish --oidc`); `vsce show GregorBiswanger.featherspec-studio` → version 0.2.0, lastUpdated 2026-11-28T20:24Z; `gh release create v0.2.0` (latest) and `jetbrains-v0.1.0` (not latest) with the CHANGELOG 0.2.0 section as notes, `gh release view jetbrains-v0.1.0 --json assets` → `featherspec-studio-signed.zip` 1 045 975 bytes. AC-032 (install check after the approval) moved to spec 0041.
 - **Notes:** the 0.2.0 heading carries the tag day (T-008), even when the publish follows days later.
 
 ### T-012 — Wiki, cleanup, final gates and lifecycle (gate G5)
@@ -238,53 +238,52 @@ Parallel: stage 1 — T-001, T-002 and T-003 share no file and each has its own 
   then `/sdd-lifecycle` to `done/`.
 - **Verify:** `git branch -a | grep jetbrains-host` empty; `git ls-remote --heads origin jetbrains-host` empty; `ls jetbrains/build
   *.vsix` none; `npx vitest run --project node src/adapters/node/docsScan.test.ts src/adapters/node/parity.test.ts`; `wc -c`.
-- [ ] **Verified (T-012):** —
+- [x] **Verified (T-012):** 2026-11-28 · wiki `Hands-On-Walkthrough.md`: one paragraph *Optional, FeatherSpec Studio* with both Marketplace links (commit `bd9c4c8` in `featherspec.wiki`, pushed by Gregor); *Releasing* unchanged; impact pass: README, CHANGELOG and the checklist already carry the release, no other wiki page names the Studio. `jetbrains-host` deleted locally (both clones) and on `origin` (`git push origin --delete`); `featherspec-studio-0.1.0.vsix` removed (`git clean -f -X` on that file only), `jetbrains/build/` gone; remote branches left for Gregor: `post-release-docs`, `release-polish`, `ux-round-2`, `ux-round-3`. Traceability and handoff filled, `activeContext.md` refreshed; `docsScan` and `release0036` green; lifecycle to `done/` after the compile review.
 - **Notes:** —
 
 ## Traceability
 
 | Acceptance criterion | Steps | Code / files | Test | State |
 | --- | --- | --- | --- | --- |
-| AC-001 | T-001 | `.github/workflows/jetbrains-release.yml` | `jetbrains/guards/releaseWorkflow.test.mjs` | built; workflow run: CI pending |
-| AC-002 | T-001 | same | same | built; workflow run: CI pending |
-| AC-003 | T-001 | same | same (text check of the ref step) | built; workflow run: CI pending |
-| AC-004 | T-001 | same | same (`checkOtherWorkflows`) | proven locally |
-| AC-005 | T-001, T-010 | `jetbrains-release.yml` | `releaseWorkflow.test.mjs` (order, artifact) | structure proven; the run: CI pending |
-| AC-006 | T-001 | `jetbrains-release.yml` | `releaseWorkflow.test.mjs` (publish last, only in mode publish) | structure proven; the first real publish run is the next update |
+| AC-001 | T-001 | `.github/workflows/jetbrains-release.yml` | `jetbrains/guards/releaseWorkflow.test.mjs` · sign run 46174552383 (2026-11-28) | verified |
+| AC-002 | T-001 | same | same · run 46174552383 started only by `workflow_dispatch` with `confirm=publish` | verified |
+| AC-003 | T-001 | same | same · run 46174552383, step *Check that the run's ref is the tag of the plugin version* green | verified |
+| AC-004 | T-001 | same | same (`checkOtherWorkflows`) · CI `vscode-guards` green at `ad07fc1` | verified |
+| AC-005 | T-001, T-010 | `jetbrains-release.yml` | `releaseWorkflow.test.mjs` · run 46174552383: build, verify, sign, signature check, ZIP check, SHA-256, artifact `plugin-zip-signed` | verified |
+| AC-006 | T-001 | `jetbrains-release.yml` | `releaseWorkflow.test.mjs` (publish last, only in mode publish) · run 46174552383: `publishPlugin` skipped in mode sign | verified (the first publish run is the next update, spec 0041 AC-004) |
 | AC-007 | T-001, T-004 | — | same (`git diff` against `START_COMMIT`) · CI run 45871033008 at 5b4ae59, `vscode-guards` green (2026-11-26) | verified |
 | AC-008 | T-002, T-004 | `jetbrains/build.gradle.kts` | `releaseConfig.test.mjs` · CI run 45871033008 at 5b4ae59, every job of `jetbrains.yml` green (2026-11-26) | verified |
-| AC-009 | T-002 | `jetbrains/build.gradle.kts`, `.gitignore` | `releaseConfig.test.mjs` | proven locally |
-| AC-010 | T-010 | — | — | open |
-| AC-011 | T-002 | `jetbrains/build.gradle.kts` | `releaseConfig.test.mjs` · CI run 45871033008 at 5b4ae59, `plugin` ×3 green (built `plugin.xml`, 2026-11-26) | verified |
-| AC-012 | T-002, T-004, T-010 | `build.gradle.kts`, `jetbrains.yml` matrix | `releaseConfig.test.mjs` (levels, products) · CI run 45871033008 at 5b4ae59: `verify` green on nine products and recommended, no internal API usage (2026-11-26) | verified |
-| AC-013 | T-007 | — | manual: Gregor, verifier versions | open |
-| AC-014 | T-003 | `plugin.xml` | `pluginPage.test.mjs` | proven locally |
-| AC-015 | T-003 | `plugin.xml` | `pluginPage.test.mjs` | proven locally |
-| AC-016 | T-003 | `plugin.xml` | `pluginPage.test.mjs` | proven locally |
-| AC-017 | T-003 | `plugin.xml`, icons | `pluginPage.test.mjs` | proven locally |
-| AC-018 | T-007 | — | manual: Gregor, Marketplace page | open |
-| AC-019 | T-006 | `package.json`, `package-lock.json` | `release0036.test.ts` (SHA-256 against main, negative control) | proven locally; T-006 unticked (gate 4) |
-| AC-020 | T-005 | `CHANGELOG.md` | `release0036.test.ts` (SHA-256 of 0.1.0, 0.2.0, links) | proven locally |
-| AC-021 | T-006 | `README.md` | `release0036.test.ts` (section, heading) | proven locally; T-006 unticked (gate 4) |
-| AC-022 | T-008 | — | — | open |
-| AC-023 | T-007, T-008 | — | manual: Gregor, G0 | open |
-| AC-024 | T-007, T-008 | — | manual: Gregor, cold start | open |
-| AC-025 | T-008 | — | — | open |
-| AC-026 | T-008 | — | — | open |
-| AC-027 | T-009 | — | — | open |
-| AC-028 | T-009 | — | — | open |
-| AC-029 | T-011 | — | — | open |
-| AC-030 | T-007, T-010 | — | manual: Gregor, preparation list | open |
-| AC-031 | T-007, T-010 | — | manual: Gregor, first upload | open |
-| AC-032 | T-007, T-011 | — | manual: Gregor, install check | open |
-| AC-033 | T-007, T-011 | — | manual: Gregor, VS Code publish | open |
-| AC-034 | T-007, T-012 | `docs/release-checklist.md`, `AGENTS.md`, `activeContext.md` | `release0036.test.ts` (section after Go, sizes), `docsScan.test.ts` (heading order) | section and sizes proven locally; T-012 open |
-| AC-035 | T-012 | — | — | open |
+| AC-009 | T-002 | `jetbrains/build.gradle.kts`, `.gitignore` | `releaseConfig.test.mjs` · no key file tracked; secrets only in the environment (names checked 2026-11-28) | verified |
+| AC-010 | T-010 | `jetbrains-release.yml` (`signPlugin`, `verifyPluginSignature`) | run 46174552383: `signPlugin` and `verifyPluginSignature` green; the Marketplace accepted the signed ZIP (2026-11-28) | verified |
+| AC-011 | T-002 | `jetbrains/build.gradle.kts` | `releaseConfig.test.mjs` · CI run 45871033008 at 5b4ae59, `plugin` ×3 green (built `plugin.xml`, 2026-11-26) · signed ZIP: version 0.1.0, since-build 253.29346, no until-build | verified |
+| AC-012 | T-002, T-004, T-010 | `build.gradle.kts`, `jetbrains.yml` matrix | `releaseConfig.test.mjs` · CI run 45871033008: `verify` green on nine products and recommended; run 46174552383 `verifyPlugin` green | verified |
+| AC-013 | T-007, T-008 | `build.gradle.kts` (`verifyVersions`) | manual: checklist 2026-11-28 (2025.3.1 and 2026.3, the newest stable line) | verified |
+| AC-014 | T-003 | `plugin.xml` | `pluginPage.test.mjs` · the Marketplace page shows the description (2026-11-28) | verified |
+| AC-015 | T-003 | `plugin.xml` | `pluginPage.test.mjs` | verified |
+| AC-016 | T-003 | `plugin.xml` | `pluginPage.test.mjs` | verified |
+| AC-017 | T-003 | `plugin.xml`, icons | `pluginPage.test.mjs` | verified |
+| AC-018 | T-007, T-010 | — | manual: page fields set at the upload 2026-11-28 (MIT, source code, issue tracker, documentation, tags AI and Productivity) | verified as amended 2026-11-28; screenshots and *Getting Started* → spec 0041 AC-003 |
+| AC-019 | T-006 | `package.json`, `package-lock.json` | `release0036.test.ts` (SHA-256 against main, negative control) · tag `v0.2.0` tree: version 0.2.0 | verified |
+| AC-020 | T-005, T-008 | `CHANGELOG.md` | `release0036.test.ts` (SHA-256 of 0.1.0, dated 0.2.0, links) | verified |
+| AC-021 | T-006 | `README.md` | `release0036.test.ts` (section, heading) | verified |
+| AC-022 | T-008 | §6.7 (amended 2026-11-28) | PR #5: guards `vscode-guards`, `vscode-mirror`, `shared-guard` green at `ad07fc1`; `npm test` on Windows at `18f155d` 34+1+1+1 | verified |
+| AC-023 | T-007, T-008 | `docs/release-checklist.md` | manual: G0 ticked 2026-11-28 | verified |
+| AC-024 | T-007, T-008 | `docs/release-checklist.md` | manual: core ready 5.8 s, first panel frame 0.686 s | verified |
+| AC-025 | T-008 | PR #5 | `gh pr view 5 --json statusCheckRollup` 52/52 SUCCESS at `ad07fc1` | verified |
+| AC-026 | T-008 | PR #5 body | `gh pr view 5 --json body`: run IDs, §6.7, G0, Copilot review | verified |
+| AC-027 | T-009 | merge commit `0352efa` | `gh pr view 5` MERGED; CI run 46172714204 green | verified |
+| AC-028 | T-009 | tags | `git for-each-ref` (annotated, messages of §6.1); `git ls-remote --tags origin` | verified |
+| AC-029 | T-011 | GitHub releases | `gh release view v0.2.0`, `gh release view jetbrains-v0.1.0 --json assets` (signed ZIP) | verified |
+| AC-030 | T-007, T-010 | `docs/release-checklist.md` | manual: items 1–6 and 8 ticked with dates; `PUBLISH_TOKEN` → spec 0041 AC-004 | verified as amended 2026-11-28 |
+| AC-031 | T-010 | — | first upload of the signed ZIP 2026-11-28 (plugin 36558, pending review) | verified as amended 2026-11-28; approval date → spec 0041 AC-001 |
+| AC-032 | T-011 | — | — | moved to spec 0041 AC-002 (amendment 2026-11-28) |
+| AC-033 | T-011 | `publish.yml` | run 46185758310 green; `vsce show` → 0.2.0 (2026-11-28) | verified |
+| AC-034 | T-007, T-012 | `docs/release-checklist.md`, `AGENTS.md`, `activeContext.md` | `release0036.test.ts` (section after Go, sizes), `docsScan.test.ts` (heading order) | verified |
+| AC-035 | T-012 | — | `git branch -a` and `git ls-remote --heads origin` without `jetbrains-host`; no `jetbrains/build/`, no `*.vsix`; wiki `bd9c4c8` | verified |
 
 ## Session handoff
 
-- **Done so far:** spec and plan written and clarified by proxy (2026-11-23); parity rows of 0036 added (`n-a`); stage 1 built 2026-11-26 (T-001, T-002, T-003 ticked, local guards 99/99, gates green; commits on `jetbrains-host`, not pushed); T-004 CI green (run 45871033008); T-005 (`f842fe9`) and T-007 ticked; T-006 (`d81d63d`) built, unticked (gate 4).
-- **Next action:** Gregor decides gate 4 (the status of 0038, `problems.test.ts` AC-005), then T-006 is ticked with the gate result. Gregor's preparation list (spec §6.10) and the checklist section run in parallel. T-008 waits for G0 (0034 and 0035 in `done/`, cold start).
-- **Open decisions:** the proxies OP-001–OP-021 of the spec; G0 depends on Gregor's checks of 0034 and 0035.
-- **Baseline:** _(set when work starts)_
-- **Environment:** parallel agents commit on `jetbrains-host`: commit only own paths (`git add <paths>`); wait on `index.lock`.
+- **Done so far:** every step T-001…T-012 verified (2026-11-28). PR #5 merged (`0352efa`), tags `v0.2.0`, `jetbrains-v0.1.0`, `v0.1.0`; sign run 46174552383; JetBrains plugin 36558 uploaded and in review; VS Code 0.2.0 live (run 46185758310); GitHub releases with the signed ZIP; wiki line; `jetbrains-host` deleted.
+- **Next action:** none in this plan. Spec 0041 (backlog) holds the approval date, the install check, the screenshots, `PUBLISH_TOKEN` and the verifier's API findings; then 0037, 0038–0040 and the cleanup of 0014–0027.
+- **Open decisions:** none.
+- **Environment:** `main` at `0352efa` plus the closing branch `release-0036-close`.

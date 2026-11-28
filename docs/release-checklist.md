@@ -385,34 +385,34 @@ Evidence for spec 0036 AC-013, AC-018, AC-023, AC-024 and AC-030 to AC-033; the 
 
 Preparation (AC-030, spec §6.10, done before the sign run):
 
-- [ ] **1. JetBrains Account** on plugins.jetbrains.com: date ___
-- [ ] **2. Vendor profile** with website and e-mail, trader or non-trader status declared: date ___
-- [ ] **3. Marketplace Developer Agreement**, accepted at the first upload: date ___
-- [ ] **4. Certificate** (`private_encrypted.pem`, `chain.crt`, plain key deleted, key and password in the password manager): created ___, expires ___ (365 days after creation)
-- [ ] **5. GitHub environment** `jetbrains-marketplace`: required reviewer `GregorBiswanger`, deployment restricted to tags `jetbrains-v*`: date ___
-- [ ] **6. Environment secrets** `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, `PRIVATE_KEY_PASSWORD`: date ___; `PUBLISH_TOKEN` after the 0.1.0 approval (OP-015): date ___
-- [ ] **8. Every Go** of spec §3 written here or in the PR: dates ___
+- [x] **1. JetBrains Account** on plugins.jetbrains.com: date 2026-11-28 (account `gregor.biswanger`, used for the first upload)
+- [x] **2. Vendor profile** with website and e-mail, trader or non-trader status declared: date 2026-11-28 (vendor Gregor Biswanger, non-trader, shown on the plugin page)
+- [x] **3. Marketplace Developer Agreement**, accepted at the first upload: date 2026-11-28 (the upload went through without a further agreement step)
+- [x] **4. Certificate** (`private_encrypted.pem`, `chain.crt`, plain key deleted, key and password in the password manager): created 2026-11-26, expires 2027-11-26 (365 days after creation)
+- [x] **5. GitHub environment** `jetbrains-marketplace`: required reviewer `GregorBiswanger`, deployment restricted to tags `jetbrains-v*`: date 2026-11-26 (reviewer), 2026-11-28 (tag rule `jetbrains-v*`, Gregor's Go)
+- [x] **6. Environment secrets** `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, `PRIVATE_KEY_PASSWORD`: date 2026-11-26; `PUBLISH_TOKEN` after the 0.1.0 approval (OP-015): moved to spec 0041
+- [x] **8. Every Go** of spec §3 written here or in the PR: dates 2026-11-28 (PR and tag day, merge and tags, tag rule, sign run, upload, close on the release day)
 
 Versions and G0 (AC-013, AC-023, AC-024):
 
-- [ ] **AC-013 verifier versions** on the day of G2 (___): newest stable IntelliJ IDEA ___, WebStorm ___, Rider ___, PyCharm ___
+- [x] **AC-013 verifier versions** on the day of G2 (2026-11-28): `verifyVersions` 2025.3.1 and 2026.3, the newest stable line: IntelliJ IDEA 2026.3 (2026.3.1 still a release candidate), WebStorm 2026.3, Rider 2026.3.0.1, PyCharm 2026.3
 - [x] **AC-023 G0** (2026-11-28): 0034 and 0035 in `done/`; the boxes of *JetBrains (manual)* and *Send in JetBrains (manual)* ticked; the cold-start values below measured — *0034 and 0035 in `done/` since `19b68a7`.*
 - [x] **AC-024 cold start** (2026-11-28): core ready 5.8 s (limit 12 s); first panel frame 0.686 s (limit 1 s). Above a limit the release stops until a fix ships first, or a release names the value in its notes — *both below the limits.*
 
 Marketplace page (AC-018, at the first upload):
 
-- [ ] **AC-018** (___): licence MIT with its link, source code, issue tracker and documentation links, tags from the Marketplace list, three Rider screenshots of 1280 × 800; every link and picture loads
+- [x] **AC-018** (2026-11-28): licence MIT with its link, source code, issue tracker and documentation links, tags from the Marketplace list, three Rider screenshots of 1280 × 800; every link and picture loads — *set at the upload: MIT, source code, issue tracker, documentation, tags AI and Productivity; the screenshots move to spec 0041 (amendment 2026-11-28).*
 
 Order of the steps (AC-034, spec §5); each line gets its date and run ID:
 
-- [ ] **Step 1** G0 holds (§6.12): ___
-- [ ] **Step 2** §6.2 to §6.8 built on `jetbrains-host`; every job of `ci.yml` and `jetbrains.yml` green at one head: run ___
-- [ ] **Step 3** Preparation list above, in parallel with step 2
-- [ ] **Step 4** Gregor's Go, PR opened and merged with a merge commit; CI on `main` green: PR ___, merge commit ___
-- [ ] **Step 5** Tags `jetbrains-v0.1.0` and `v0.2.0` on the release commit, `v0.1.0` on `bf236fc`: ___
-- [ ] **Step 6** Sign run at `jetbrains-v0.1.0` with the environment approved (AC-030, AC-031): run ___, SHA-256 of `plugin-zip-signed` ___
-- [ ] **Step 7** First upload of the signed ZIP by hand (AC-031): date ___
-- [ ] **Step 8** JetBrains review (AC-031): upload ___, approval ___, review remarks ___ (a rejection ships as 0.1.1 with a new tag)
-- [ ] **Step 9** Install check in Rider and WebStorm (AC-032): Rider ___ version ___, WebStorm ___ version ___, no signature warning ___, the Studio opens on `C:\projects\test\tip-splitter` ___
-- [ ] **Step 10** `publish.yml` for VS Code 0.2.0 (AC-033): run ___, VS Code Marketplace shows `GregorBiswanger.featherspec-studio` 0.2.0 ___
-- [ ] **Step 11** GitHub releases, wiki line and cleanup (§6.11): ___
+- [x] **Step 1** G0 holds (§6.12): 2026-11-28
+- [x] **Step 2** §6.2 to §6.8 built on `jetbrains-host`; every job of `ci.yml` and `jetbrains.yml` green at one head: run 46157435475, 46160154509 (`jetbrains.yml`), 46160154526 (`ci.yml`) at `de7d93d`; 46167794554, 46167798450, 46167798422 at `ad07fc1`
+- [x] **Step 3** Preparation list above, in parallel with step 2
+- [x] **Step 4** Gregor's Go, PR opened and merged with a merge commit; CI on `main` green: PR #5, merge commit `0352efa` (2026-11-28), CI run 46172714204
+- [x] **Step 5** Tags `jetbrains-v0.1.0` and `v0.2.0` on the release commit, `v0.1.0` on `bf236fc`: 2026-11-28, annotated, pushed
+- [x] **Step 6** Sign run at `jetbrains-v0.1.0` with the environment approved (AC-030, AC-031): run 46174552383, SHA-256 of `plugin-zip-signed` `aa3f65e0e37d320a382c4f6844bef3afa92c4e4d30f60b06980b0b47a12ca1c9`
+- [x] **Step 7** First upload of the signed ZIP by hand (AC-031): date 2026-11-28 (Claude in Gregor's browser on his request; plugin 36558)
+- [ ] **Step 8** JetBrains review (approval in spec 0041) (AC-031): upload 2026-11-28, approval ___ (spec 0041), review remarks ___ (a rejection ships as 0.1.1 with a new tag)
+- [ ] **Step 9** Install check (spec 0041) in Rider and WebStorm (AC-032): Rider ___ version ___, WebStorm ___ version ___, no signature warning ___, the Studio opens on `C:\projects\test\tip-splitter` ___
+- [x] **Step 10** `publish.yml` for VS Code 0.2.0 (AC-033): run 46185758310, VS Code Marketplace shows `GregorBiswanger.featherspec-studio` 0.2.0 2026-11-28
+- [x] **Step 11** GitHub releases, wiki line and cleanup (§6.11): 2026-11-28, releases `v0.2.0` and `jetbrains-v0.1.0` (signed ZIP attached), wiki *Hands-On Walkthrough*, `jetbrains-host` deleted
