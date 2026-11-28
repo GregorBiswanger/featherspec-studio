@@ -361,10 +361,14 @@ describe('product docs after 0020 (AC-018, AC-020)', () => {
 
     it('the Cold start on Windows item is a gate with the measured values and the limits (PD-111)', async () => {
         const text = await read('docs/release-checklist.md');
-        const item = text.split('\n').find((line) => line.startsWith('- [ ] **Cold start on Windows**')) ?? '';
-        for (const part of ['PD-111', 'gate', 'core ready ___ s', 'first panel frame ___ s', '12 s', '1 s', 'a product topic', 'not a CI topic']) {
+        // 0036 AC-023 (G0): the item is ticked with the measured values, or still open with the blanks.
+        const item = text.split('\n').find((line) => /^- \[[ x]\] \*\*Cold start on Windows\*\*/.test(line)) ?? '';
+        for (const part of ['PD-111', 'gate', '12 s', '1 s', 'a product topic', 'not a CI topic']) {
             expect(item, part).toContain(part);
         }
+        const open = item.startsWith('- [ ] ');
+        expect(item).toMatch(open ? /core ready ___ s, first panel frame ___ s/ : /core ready \d+(\.\d+)? s, first panel frame \d+(\.\d+)? s/);
+        expect('- [x] core ready ___ s, first panel frame ___ s').not.toMatch(/core ready \d+(\.\d+)? s, first panel frame \d+(\.\d+)? s/);
     });
 
     // 0036 T-007: the release section of AC-034 follows Go.

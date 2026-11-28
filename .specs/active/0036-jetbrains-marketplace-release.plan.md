@@ -196,7 +196,7 @@ Parallel: stage 1 — T-001, T-002 and T-003 share no file and each has its own 
   run IDs, §6.7's list and the G0 evidence; Gregor reads the diff and gives the Go for the merge.
 - **Verify:** `gh pr checks <n>` all green at the PR head; `gh pr view <n> --json body` lists run IDs, §6.7, G0.
 - [ ] **Verified (T-008):** —
-- **Notes:** —
+- **Notes:** G0 holds 2026-11-28: 0034 and 0035 in `done/` (`19b68a7`); the boxes of *JetBrains (manual)* and *Send in JetBrains (manual)* ticked with versions (Rider 2026.3.0.1, WebStorm 2026.3, Junie 26.11.3, Claude Code 2.1.296, GitHub Copilot CLI 1.0.116/1.0.117); cold start core ready 5.8 s, first panel frame 0.686 s (AC-024 below both limits). Two boxes rest on CI or tests, not a hand-check: *Without JCEF* (run 45871033008) and the VS Code empty state (run 46105146492). `docsScan` Cold-start test accepts the ticked item with values (0036 AC-023) besides the blank template. Waits for Gregor's Go (tag day, PR).
 
 ### T-009 — Merge and tags
 
