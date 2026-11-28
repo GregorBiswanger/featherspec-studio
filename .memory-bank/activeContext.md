@@ -1,11 +1,11 @@
 # Active Context
 
-Last updated: 2026-11-26
+Last updated: 2026-11-28
 Current branch: jetbrains-host
 Current phase: act
 
 ## Now
-- 0034 and 0035 on `jetbrains-host` at `6b75ef0`: every step ticked except 0035 T-001 (probe never run) and T-015 (partial); G4 fix round closed; CI run 45728313993 green on every functional job, red only the PD-111 trend timings (Windows 2025.3, macOS). Gregor's Rider and VS Code hands-on 2026-11-26: works.
+- 0034 and 0035 on `jetbrains-host` at `dec11c3`: all acceptance criteria verified (CI run 46105146492 at `b411fd7`, 25/25 jobs; Gregor's RESTPRUEFUNG-2 and the cold start 686 ms), no open checks. Next: 0036 release, T-008 PR after Gregor's go.
 - Other work waits: CI on PR #3, Gregor's practice checks (17 §5 for 0033, 16 §4.1 for 0032), AC-017 on `tip-splitter` for 0027, Gregor's checklist ([docs/release-checklist.md](../docs/release-checklist.md)), then a fresh `/sdd-compile` per spec.
 - 0014–0017, 0020–0024, 0027 are implemented; their specs stay In Progress in `active/` until Gregor's manual checks are recorded (briefs 2026-11-26: traceability normalised, CI 45728313993 at `6b75ef0` recorded; open `manual:` rows per plan).
 
