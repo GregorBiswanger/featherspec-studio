@@ -575,6 +575,7 @@ step case), `test/fixtures/fs-setup-not-run`, `test/fixtures/fs-setup-done-no-sp
   shows the waiting text; in Safe Mode no tab is started; without the CLI on the PATH the option is missing and the hint shows;
   with the setting unset and the Junie CLI installed the step action is Send to Junie; he records the Rider, Terminal, Junie CLI
   and Copilot CLI versions and whether `/sdd-overview` runs as a command in each CLI (form decision of AC-046).
+  *Amended 2026-11-28 (Gregor): `/sdd-overview` as a slash command per CLI is not part of this criterion; Send types the "Follow .claude/commands/<command>.md for …" form for Junie and Copilot (CLI_FORMS), which needs no command registration. Activating FeatherSpec's commands inside Junie is spec 0037 (Junie prepare), after the release.*
 
 ## 12. Technical notes for developers or AI agents
 

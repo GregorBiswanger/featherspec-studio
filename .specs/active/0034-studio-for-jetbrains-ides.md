@@ -437,6 +437,7 @@ WebStorm by hand in AC-040 and AC-041.
   Gregor accepts a new difference only by adding such a row with its reason, and the check then runs again (OP-022).
 - **AC-041** *(manual, Gregor, WebStorm)* The same walkthrough, comparison and pass rule as AC-040 in WebStorm, version
   recorded.
+  *Amended 2026-11-28 (Gregor): the walkthrough step of AC-040 done in Rider covers WebStorm too (same plugin and panel); in WebStorm the comparison of the views, the live switch of the themes, keyboard and screen reader and the version (2026.3) remain the checks.*
 - **AC-042** *(manual, Gregor or his delegate)* In Rider and WebStorm: keyboard only (§7: into and out of the tab, Find
   Action, Escape), a screen reader reading tree rows, status entry and panel labels as 0005 AC-023, and the JCEF fallback of
   AC-030 on an IDE started without JCEF. `docs/release-checklist.md` shall carry a *JetBrains (manual)* section listing
